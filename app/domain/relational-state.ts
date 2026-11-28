@@ -193,7 +193,7 @@ export function projectLegacyState(input: unknown, accountId: string, now = Date
     if (!id) { warnings.push("exercise_without_id"); continue; }
     const updatedAt = time(exercise.updatedAt, now);
     const semanticKind = string(exercise.kind, "recognition");
-    const persistedKind = semanticKind === "number-quantity" || semanticKind === "sentence-matching" ? "recognition" : semanticKind;
+    const persistedKind = semanticKind === "number-quantity" || semanticKind === "sentence-matching" || semanticKind === "size-comparison" ? "recognition" : semanticKind;
     tables.exercises.push({
       // Omit copy-only columns for legacy records so an unchanged account still writes before migration 0020.
       ...(exercise.sequenceId || exercise.templateExerciseId ? {
@@ -239,7 +239,7 @@ export function projectLegacyState(input: unknown, accountId: string, now = Date
     list(history.items).forEach((item, position) => {
       const itemId = string(item.id, `${sessionId}:item:${position}`);
       const semanticKind = string(item.kind, "recognition");
-      tables.session_items.push({ account_id: accountId, id: itemId, session_id: sessionId, position, exercise_id: optionalString(item.exerciseId), exercise_title: string(item.exerciseTitle, "Esercizio archiviato"), kind: semanticKind === "number-quantity" || semanticKind === "sentence-matching" ? "recognition" : semanticKind, semantic_kind: semanticKind === "sentence-matching" ? semanticKind : null, quantity_errorless: item.quantityErrorless ? 1 : 0, presentation: optionalString(item.presentation) });
+      tables.session_items.push({ account_id: accountId, id: itemId, session_id: sessionId, position, exercise_id: optionalString(item.exerciseId), exercise_title: string(item.exerciseTitle, "Esercizio archiviato"), kind: semanticKind === "number-quantity" || semanticKind === "sentence-matching" || semanticKind === "size-comparison" ? "recognition" : semanticKind, semantic_kind: semanticKind === "sentence-matching" || semanticKind === "size-comparison" ? semanticKind : null, quantity_errorless: item.quantityErrorless ? 1 : 0, presentation: optionalString(item.presentation) });
       const target = object(item.target);
       if (target) tables.session_item_content.push(itemSnapshot(accountId, itemId, "target", 0, target));
       list(item.options).forEach((option, optionPosition) => tables.session_item_content.push(itemSnapshot(accountId, itemId, "option", optionPosition, option)));

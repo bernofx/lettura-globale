@@ -2,7 +2,7 @@
 
 ## Stato
 
-Proposto, in attesa di approvazione.
+Approvato.
 
 ## Esperienza del bambino e configurazione
 

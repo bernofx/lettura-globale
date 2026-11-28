@@ -37,6 +37,7 @@ import { appendSaveJournal } from "./domain/save-journal";
 import { quantityObjectLabel } from "./domain/quantity-exercise";
 import { remoteCommandDisposition, type RemoteControllerEvent, type RemoteSessionSnapshot } from "./domain/remote-controller";
 import { useRemoteSessionHost } from "./use-remote-session-host";
+import { sizeCandidates, sizeInstruction } from "./domain/size-comparison";
 import { isSimpleSentenceScene, sentenceMatchingAvailability } from "./domain/sentence-matching";
 import { logoutFromCloud } from "./domain/cloud-auth-client";
 import { useAppData } from "./features/app-state/use-app-data";
@@ -413,11 +414,12 @@ function HomePageContent() {
     articleItemIds: exercise.articleItemIds?.filter((id) => { const item = visibleLibraryById.get(id); return Boolean(item && hasArtwork(item) && articleFor(item)); }),
     categoryItemIds: exercise.categoryItemIds?.filter((id) => { const item = visibleLibraryById.get(id); return Boolean(item && isWordCategoryContent(item)); }),
     categoryNames: exerciseKind(exercise) === "word-categories" ? wordCategoryNames(visibleLibrary, exercise.categoryNames ?? []) : exercise.categoryNames,
-    recognitionItemIds: exercise.recognitionItemIds?.filter((id) => visibleIds.has(id)),
+    recognitionItemIds: exercise.kind === "size-comparison" ? exercise.recognitionItemIds : exercise.recognitionItemIds?.filter((id) => visibleIds.has(id)),
     sentenceItemIds: exercise.sentenceItemIds?.filter((id) => visibleIds.has(id)),
     namingItemIds: exercise.namingItemIds?.filter((id) => { const item = visibleLibraryById.get(id); return Boolean(item && hasArtwork(item)); }),
   })).filter((exercise) => {
     const kind = exerciseKind(exercise);
+    if (kind === "size-comparison") return true; // Keep a depleted pool editable.
     if (kind === "number-quantity") return true;
     if (kind === "sentence-matching") return sentenceMatchingAvailability(visibleLibrary, { rounds: exercise.rounds ?? 6, optionCount: exercise.sentenceOptionCount ?? 2, difficulty: exercise.sentenceDifficulty ?? 1, allowedIds: exercise.sentenceItemIds }).valid;
     if (kind === "articles") return Boolean(exercise.articleItemIds?.length);
@@ -450,7 +452,7 @@ function HomePageContent() {
   const sessionLibrary = useMemo(() => sessionFromSharedLink && sharedPreview ? sharedPreview.library.filter((item) => !item.deleted) : visibleLibrary, [sessionFromSharedLink, sharedPreview, visibleLibrary]);
   const sessionLibraryById = useMemo(() => new Map(sessionLibrary.map((item) => [item.id, item])), [sessionLibrary]);
   const promptItem = sessionLibraryById.get(currentExercise?.promptId ?? "");
-  const promptWord = promptItem?.word;
+  const promptWord = currentExercise?.kind === "size-comparison" && currentExercise.sizeTarget ? sizeInstruction(currentExercise.sizeTarget) : promptItem?.word;
   const childAttempts = useMemo(() => attempts.filter((attempt) => !attempt.childId || attempt.childId === activeChild?.id), [activeChild?.id, attempts]);
   const childHelps = useMemo(() => helps.filter((help) => !help.childId || help.childId === activeChild?.id), [activeChild?.id, helps]);
   const childSessionHistory = useMemo(() => sessionHistory.filter((record) => !record.deletedAt && record.childId === activeChild?.id && (
@@ -501,7 +503,7 @@ function HomePageContent() {
     return () => window.clearTimeout(launchTimer);
   }, [activeChild, backendInitialized, backendStatus, notify, pendingSharedLaunch, setActiveSequenceId, therapist, visibleExercises, visibleLibrary, visibleSequences, categorySymbols, setAnswerState, setSessionActive, setSessionChildId, setSessionFromSharedLink, setSessionFurthestIndex, setSessionIndex, setSessionIsTrial, setSessionPlan, setSessionRunId, setView, setWrongAnswerId]);
 
-  const initialPromptText = currentExercise && (exerciseKind(currentExercise) === "sentence-matching" || (exerciseKind(currentExercise) === "recognition" && (currentExercise.autoPronounce ?? currentPresentation === "words"))) ? promptWord : "";
+  const initialPromptText = currentExercise && (currentExercise.kind === "size-comparison" || exerciseKind(currentExercise) === "sentence-matching" || (exerciseKind(currentExercise) === "recognition" && (currentExercise.autoPronounce ?? currentPresentation === "words"))) ? promptWord : "";
   const initialPromptId = currentExercise?.id;
   useEffect(() => {
     if (!sessionActive || awaitingNextExercise || !initialPromptText) return;
@@ -516,7 +518,7 @@ function HomePageContent() {
 
   useEffect(() => {
     if (!sessionActive) return;
-    const sentenceArtworkIds = new Set(sessionExercises.flatMap((exercise) => exerciseKind(exercise) === "sentence-matching" ? [exercise.promptId, ...exercise.optionIds] : exerciseKind(exercise) === "word-categories" ? [...(exercise.categoryShowTargetImage ? exercise.categoryItemIds ?? [] : []), ...Object.values(exercise.categorySymbolIds ?? {})] : []).filter((id): id is string => Boolean(id)));
+    const sentenceArtworkIds = new Set(sessionExercises.flatMap((exercise) => exercise.kind === "size-comparison" ? [exercise.promptId] : exerciseKind(exercise) === "sentence-matching" ? [exercise.promptId, ...exercise.optionIds] : exerciseKind(exercise) === "word-categories" ? [...(exercise.categoryShowTargetImage ? exercise.categoryItemIds ?? [] : []), ...Object.values(exercise.categorySymbolIds ?? {})] : []).filter((id): id is string => Boolean(id)));
     if (!sentenceArtworkIds.size) return;
     preloadArtwork(sessionLibrary.filter((item) => sentenceArtworkIds.has(item.id)));
   }, [sessionActive, sessionExercises, sessionLibrary]);
@@ -641,6 +643,8 @@ function HomePageContent() {
   };
   const compileSession = (selectedExercises: Exercise[]) => compileExercises(selectedExercises, visibleLibrary, categorySymbols);
   const beginSession = (selectedExercises: Exercise[], quickExercise?: Exercise, options?: { ready?: boolean; trial?: boolean; returnView?: View; title?: string; source?: "sequence" | "quick" }) => {
+    const depleted = selectedExercises.find(item => item.kind === "size-comparison" && !sizeCandidates(visibleLibrary, item).length);
+    if (depleted) { notify(`«${depleted.title}»: scegli una categoria o un’immagine disponibile prima di iniziare.`); return; }
     const configurationError = selectedExercises.map((item) => categoryImageError(item, visibleLibrary, categorySymbols)).find(Boolean);
     if (configurationError) { notify(configurationError); return; }
     const plan = compileSession(selectedExercises);
@@ -685,10 +689,11 @@ function HomePageContent() {
   const createQuickExercise = (config: QuickStartConfig) => {
     const requiresArtwork = config.activity === "articles" || config.activity === "naming" || config.activity === "sentence-matching" || (config.activity === "recognition" && config.presentation === "images");
     const source = visibleLibrary.filter((item) => (!requiresArtwork || hasArtwork(item)) && (config.activity !== "articles" || articleFor(item)) && (config.activity !== "sentence-matching" || isSimpleSentenceScene(item)));
-    const candidates = filterQuickCandidates(source, config);
+    const candidates = filterQuickCandidates(config.activity === "size-comparison" ? sizeCandidates(source) : source, config);
     const id = `quick:${crypto.randomUUID()}`;
     const base = { id, sourceExerciseId: id, promptId: "", optionIds: [], rounds: config.activity === "recognition" ? Math.max(1, config.rounds) : Math.min(Math.max(1, config.rounds), Math.max(1, candidates.length)), updatedAt: new Date().toISOString(), deleted: false };
     if (config.activity === "number-quantity") return { ...base, title: "Avvio rapido · Numero quantità", kind: "number-quantity" as const, rounds: Math.max(1, config.rounds), quantityMin: config.quantityMin, quantityMax: config.quantityMax, quantityObjectSet: config.quantityObjectSet, quantityAutoComplete: config.quantityAutoComplete, quantitySpeakNumbers: config.quantitySpeakNumbers, quantityErrorless: config.quantityErrorless, quantityIdleSeconds: config.quantityIdleSeconds };
+    if (config.activity === "size-comparison") return { ...base, kind: config.activity, title: "Grande e Piccolo", rounds: config.rounds, recognitionCategories: config.selection === "categories" ? config.categoryNames : [], recognitionItemIds: config.selection === "items" ? config.itemIds : [], presentation: "images" as const };
     if (config.activity === "sentence-matching") return { ...base, title: "Avvio rapido · Abbina la frase", kind: "sentence-matching" as const, rounds: Math.max(1, config.rounds), sentenceItemIds: candidates.map((item) => item.id), sentenceOptionCount: config.sentenceOptionCount, sentenceDifficulty: config.sentenceDifficulty, presentation: "images" as const, autoPronounce: true };
     if (config.activity === "articles") return { ...base, title: "Avvio rapido · IL / LA", kind: "articles" as const, autoPronounce: config.matchAutoPronounce, articleItemIds: candidates.filter((item) => articleFor(item)).map((item) => item.id) };
     if (config.activity === "word-categories") return { ...base, title: "Avvio rapido · Parola nella categoria", kind: "word-categories" as const, autoPronounce: config.matchAutoPronounce, categorySpeakWord: config.categorySpeakWord, categoryShowTargetImage: config.categoryShowTargetImage, categoryShowSymbols: config.categoryShowSymbols, categoryNames: config.categoryNames, categoryItemIds: candidates.map((item) => item.id) };
@@ -708,7 +713,7 @@ function HomePageContent() {
       window.clearTimeout(wrongFeedbackTimer.current);
       wrongFeedbackTimer.current = null;
     }
-    const correct = answerId === currentExercise.promptId;
+    const correct = answerId === (currentExercise.kind === "size-comparison" ? currentExercise.sizeTarget : currentExercise.promptId);
     const sessionItemId = `${sessionRunId}:${currentExercise.id}:${sessionIndex}`;
     if (shouldRecordSessionEvents(sessionFromSharedLink || sessionIsTrial)) setAttempts((current) => appendAttempt(current, { id: crypto.randomUUID(), sessionId: sessionRunId, sessionItemId, exerciseId: currentExercise.sourceExerciseId ?? currentExercise.id, wordId: currentExercise.promptId, answerId, optionIds: currentExercise.optionIds, correct, mode: sessionMode, createdAt: new Date().toISOString(), childId: sessionChildId || activeChild?.id, therapistId: therapist?.id }).events);
     setAnswerState(correct ? "correct" : "wrong");
@@ -720,7 +725,7 @@ function HomePageContent() {
     if (!shouldRecordSessionEvents(sessionFromSharedLink || sessionIsTrial)) return;
     const exerciseId = currentExercise?.sourceExerciseId ?? currentExercise?.id;
     if (!exerciseId) return;
-    const sessionItemId = `${sessionRunId}:${exerciseId}:${sessionIndex}`;
+    const sessionItemId = `${sessionRunId}:${currentExercise?.kind === "size-comparison" ? currentExercise.id : exerciseId}:${sessionIndex}`;
     setHelps((current) => appendHelp(current, { id: crypto.randomUUID(), sessionId: sessionRunId, sessionItemId, exerciseId, wordId: wordId ?? currentExercise.promptId, mode: sessionMode, label, createdAt: new Date().toISOString(), childId: sessionChildId || activeChild?.id, therapistId: therapist?.id }));
     notify(`Aiuto registrato: ${label}`);
   };

@@ -21,7 +21,7 @@ export function shareableContent(state: {
 }
 
 // Only session settings belong in the public snapshot. Unknown fields stay private.
-type PublicExerciseField = Exclude<keyof SessionExercise, "deleted" | "sourceExerciseId">;
+type PublicExerciseField = Exclude<keyof SessionExercise, "deleted" | "sourceExerciseId" | "sizeTarget">;
 const publicExerciseFields = {
   id: true, title: true, kind: true, promptId: true, optionIds: true, updatedAt: true, rounds: true, autoPronounce: true, presentation: true,
   recognitionMode: true, recognitionItemIds: true, recognitionTargetIds: true, recognitionCategories: true, recognitionSyllables: true,

@@ -1,3 +1,4 @@
+import { sizeCandidates, sizes, type SizeAnswer } from "./size-comparison.ts";
 import { createRandomRecognitionRounds, pickCategoryRoundIds, recognitionModeFor, recognitionTargetsFor } from "./activity-generation.ts";
 import { availableForWordCategories, wordCategoryNames } from "./word-category-content.ts";
 import { availableForRecognition, hasArtwork, type LibraryMediaItem } from "./library-availability.ts";
@@ -7,7 +8,7 @@ import { createSentenceMatchingRounds, type PhraseStructure, type SentenceDiffic
 
 import { categoryImageError, snapshotCategorySymbols, type CategorySymbols } from "./category-images.ts";
 
-export type SessionActivity = "recognition" | "articles" | "word-categories" | "naming" | "number-quantity" | "sentence-matching";
+export type SessionActivity = "recognition" | "articles" | "word-categories" | "naming" | "number-quantity" | "sentence-matching" | "size-comparison";
 export type SessionExercise = {
   id: string;
   title: string;
@@ -38,6 +39,7 @@ export type SessionExercise = {
   quantityIdleSeconds?: number;
   quantityTarget?: number;
   quantityObject?: QuantityObject;
+  sizeTarget?: SizeAnswer;
   sentenceItemIds?: string[];
   sentenceOptionCount?: SentenceOptionCount;
   sentenceDifficulty?: SentenceDifficulty;
@@ -142,6 +144,18 @@ export function compileSessionPlan<T extends SessionPlanLibraryItem>(exercises: 
         .map((item, index) => round(index, { quantityTarget: item.target, quantityObject: item.object }));
     }
 
+    if (kind === "size-comparison") {
+      const candidates = sizeCandidates(library, exercise);
+      if (!candidates.length) return [];
+      const length = Math.max(1, Math.min(50, exercise.rounds ?? 6));
+      const offset = random() < 0.5 ? 0 : 1;
+      const targets = shuffled(Array.from({ length }, (_, index) => sizes[(index + offset) % 2]), random);
+      let remaining: T[] = [];
+      return targets.map((sizeTarget, index) => {
+        if (!remaining.length) remaining = shuffled(candidates, random);
+        return round(index, { promptId: remaining.pop()!.id, sizeTarget, optionIds: shuffled([...sizes], random), presentation: "images" });
+      });
+    }
     if (kind === "sentence-matching") {
       return createSentenceMatchingRounds(library, {
         rounds: exercise.rounds ?? 6,

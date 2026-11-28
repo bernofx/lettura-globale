@@ -1335,9 +1335,22 @@ try {
   console.log("PASS Matita: avviso, distacco pigro del solo passo ripetuto, copia stabile, autore e duplicazione dal catalogo.");
   await viewport(320, 800);
   const editors = await evaluate("[...document.querySelectorAll('.new-exercise-actions button')].map(el => el.textContent)");
-  assert.equal(editors.length, 6);
+  assert.equal(editors.length, 7);
   for (const name of editors) {
     await button(name);
+    if (name === "Grande e Piccolo") {
+      for (const style of ["classic", "studio", "playful"]) {
+        await evaluate(`document.documentElement.dataset.style = ${JSON.stringify(style)}`);
+        await button("Categorie specifiche");
+        assert.ok(await evaluate("document.querySelector('.exercise-builder .primary-button').disabled"));
+        await button("Immagini puntuali");
+        assert.ok(await evaluate("!!document.querySelector('.fulltext-picker input')"));
+        await button("Tutte le immagini");
+        assert.ok(await evaluate("!document.querySelector('.exercise-builder .primary-button').disabled && document.querySelector('.exercise-builder').scrollWidth <= document.querySelector('.exercise-builder').clientWidth + 1"));
+      }
+      await button("Annulla");
+      continue;
+    }
     if (name === "Trova la parola") {
       const press = text => evaluate(`[...document.querySelectorAll('.exercise-builder button')].find(b => b.textContent.trim() === ${JSON.stringify(text)}).click()`);
       const atStep = n => wait(`document.querySelector('.recognition-wizard[data-step="${n}"]')`);
@@ -1412,7 +1425,7 @@ try {
     }
     await button("Annulla");
   }
-  console.log("PASS Moduli: sei editor nei tre stili a 320 px, tre modalità, riepilogo e opzioni avanzate.");
+  console.log("PASS Moduli: sette editor nei tre stili a 320 px, tre modalità, riepilogo e opzioni avanzate.");
   // A migrated synthetic account that still has a legacy catalog must be able to bootstrap its missing models.
   state.exercises = [editable];
   state.sequences = [{ ...sequence, exerciseIds: [editable.id] }];
@@ -1492,6 +1505,24 @@ try {
   await wait("document.querySelector('.recognition-modes [aria-pressed=true]')?.textContent === 'Un gruppo di parole'");
   await button("Annulla");
   console.log("PASS Procedura guidata: un gruppo di parole limita bersagli e distrattori e viene riaperto con la stessa scelta.");
+  await button("Grande e Piccolo");
+  await button("Salva esercizio");
+  await wait("[...document.querySelectorAll('.exercise-row h3')].some(el => el.textContent === 'Grande e Piccolo')");
+  await evaluate("[...document.querySelectorAll('.exercise-row')].find(row => row.querySelector('h3').textContent === 'Grande e Piccolo').querySelector('.exercise-actions button').click()");
+  await wait("document.querySelector('[data-answer-id=\"size:small\"]')");
+  assert.ok(await evaluate(`(() => {
+    const cards = [...document.querySelectorAll('.sentence-answer-card')];
+    const small = document.querySelector('[data-answer-id="size:small"] .answer-art').getBoundingClientRect();
+    const large = document.querySelector('[data-answer-id="size:large"] .answer-art').getBoundingClientRect();
+    return cards.length === 2 && Math.abs(cards[0].offsetWidth - cards[1].offsetWidth) <= 1 && small.width < large.width * .6;
+  })()`));
+  const targetSize = await evaluate("document.querySelector('.sentence-prompt strong').textContent.endsWith('grande') ? 'size:large' : 'size:small'");
+  await evaluate(`document.querySelector('[data-answer-id="${targetSize === "size:small" ? "size:large" : "size:small"}"]').click()`);
+  await wait("document.querySelector('.wrong-mark')");
+  await evaluate(`document.querySelector('[data-answer-id="${targetSize}"]').click()`);
+  await wait("document.querySelector('.correct-mark')");
+  await button("Chiudi");
+  console.log("PASS Grande e Piccolo: due aree uguali, dimensioni diverse, correzione del primo tentativo.");
   // Finishing or closing a shared preview must not reopen it from the remembered link.
   // Here an adult is signed in, so the app returns to the profile choice; visitors see
   // the "Anteprima completata" screen with "Ricomincia" instead.

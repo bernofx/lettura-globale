@@ -6,11 +6,9 @@
 
 **Target:** Cloudflare Workers + D1 + R2, distribuito automaticamente da GitHub
 
-## In approvazione
-
-- Grande e Piccolo. L’[ADR 0029](docs/adr/0029-grande-e-piccolo.md) propone la configurazione, i turni e la rappresentazione compatibile con i vincoli storici D1.
-
 ## Completato
+
+- [x] Grande e Piccolo. Scelta fra due dimensioni della stessa immagine, con turni e fonte configurabili, avvio rapido, anteprima e storico. Vedi ADR 0029.
 
 - [x] Anteprima condivisa: a fine esercizio o con Chiudi il token non viene più riletto (prima l’anteprima ripartiva all’infinito). Chi non è collegato vede «Anteprima completata» con «Ricomincia»; un adulto collegato torna alla propria app. Regressione nel test browser.
 - [x] Trova la parola: quarta scelta «Un gruppo di parole» al primo passo (stesso salvataggio di bersagli casuali con `recognitionItemIds`, nessuna migrazione). I distrattori si limitano a parole del gruppo − 1; i modelli storici con parole fisse si riaprono con questa scelta. Corretto il test browser della matita su telefono (#93).
