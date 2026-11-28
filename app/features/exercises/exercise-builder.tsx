@@ -1,3 +1,4 @@
+import { SizeComparisonBuilder } from "./size-comparison-builder";
 import { BuilderModal } from "./builder-modal";
 import { RecognitionWizard } from "./recognition-wizard";
 import { Check, Search } from "lucide-react";
@@ -18,6 +19,7 @@ import { CheckLine } from "../../shared/ui/form-controls";
 type ExerciseBuilderProps = { editNotice?: string; categorySymbols: CategorySymbols; kind: SessionActivity; exercise?: Exercise; library: LibraryItem[]; onClose: () => void; onSave: (exercise: Exercise) => void };
 
 export function ExerciseBuilder(props: ExerciseBuilderProps) {
+  if (props.kind === "size-comparison") return <SizeComparisonBuilder {...props} />;
   return props.kind === "recognition" ? <RecognitionWizard {...props} /> : <OtherExerciseBuilder {...props} />;
 }
 

@@ -1,3 +1,5 @@
+import { shuffled } from "../../shared/utils";
+import { sizeCandidates } from "../../domain/size-comparison";
 import { env } from "cloudflare:workers";
 import { mergeOfficialLibrary } from "../../shared/state-hydration";
 import { readOfficialCatalog } from "../../server/official-catalog";
@@ -112,6 +114,13 @@ export async function POST(request: Request) {
     else if (exercise.kind === "naming") {
       if (exercise.namingItemIds?.length) exercise.namingItemIds.forEach((id) => referencedIds.add(id));
       else targetLibrary.filter((item) => hasArtwork(item) && (!exercise.namingCategories?.length || exercise.namingCategories.includes(item.category ?? ""))).forEach((item) => { if (item.id) referencedIds.add(item.id); });
+    }
+    else if (exercise.kind === "size-comparison") {
+      const pool = sizeCandidates(targetLibrary, exercise);
+      if (!pool.length) return Response.json({ error: "incomplete_exercise", exerciseId: exercise.id, reason: "empty_exercise" }, { status: 422 });
+      const ids = shuffled(pool.map(item => item.id)).slice(0, exercise.rounds ?? 6);
+      exercise.recognitionItemIds = ids;
+      ids.forEach(id => referencedIds.add(id));
     }
     else if (exercise.kind === "number-quantity") {
       // This exercise uses vector objects and needs no library assets.

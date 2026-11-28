@@ -13,9 +13,10 @@ export function validateSharedExercises(exercises: SessionExercise[], library: S
     const fail = (code: SharedPreviewIssue["code"]) => ({ exerciseId: exercise.id, code });
     if (exercise.rounds !== undefined && (!Number.isInteger(exercise.rounds) || exercise.rounds < 1 || exercise.rounds > 50)) return fail("invalid_configuration");
     const kind = exercise.kind ?? "recognition";
-    if (!["recognition", "articles", "word-categories", "naming", "number-quantity", "sentence-matching"].includes(kind)) return fail("invalid_configuration");
+    if (!["recognition", "articles", "word-categories", "naming", "number-quantity", "sentence-matching", "size-comparison"].includes(kind)) return fail("invalid_configuration");
     const references = kind === "recognition"
       ? [exercise.promptId, ...(exercise.recognitionTargetIds ?? []), ...(exercise.recognitionMode === "random" ? exercise.promptId ? [] : exercise.recognitionItemIds ?? [] : exercise.optionIds ?? [])]
+      : kind === "size-comparison" ? exercise.recognitionItemIds ?? []
       : kind === "articles" ? exercise.articleItemIds ?? []
       : kind === "word-categories" ? exercise.categoryItemIds ?? []
       : kind === "naming" ? exercise.namingItemIds ?? []

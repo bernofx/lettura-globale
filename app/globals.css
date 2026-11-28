@@ -530,3 +530,6 @@ html select:not([multiple]):hover{border-color:#c9c3ee}
 @media (max-width: 600px) { .sequence-order-list .sequence-step-view + .sequence-step-edit { display: none; } }
 .exercise-copy > p::first-letter { text-transform: uppercase; }
 .public-preview-done .primary-button { margin-top: 16px; }
+
+/* Only the artwork changes scale; both answer cards keep the same touch target. */
+.sentence-answer-card[data-answer-id="size:small"] > .answer-art { transform: scale(.43); }

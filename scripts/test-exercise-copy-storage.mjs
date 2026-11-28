@@ -6,10 +6,11 @@ import { loadRelationalState, persistRelationalShadow, prepareRelationalChange, 
 
 export async function checkExerciseCopyMigration(database, migrate) {
   const accountId = "fixture-copies", now = Date.UTC(2026, 10, 27);
-  const kinds = ["recognition", "articles", "word-categories", "naming", "number-quantity", "sentence-matching"];
+  const kinds = ["recognition", "articles", "word-categories", "naming", "number-quantity", "sentence-matching", "size-comparison"];
   const originals = kinds.map(kind => ({ id: kind, kind, title: kind, optionIds: [], updatedAt: new Date(now).toISOString() }));
   Object.assign(originals[0], { recognitionMode: "random", promptId: "b", recognitionTargetIds: ["b", "a"] });
   Object.assign(originals[4], { quantityMin: 2, quantityMax: 5, quantityErrorless: true });
+  Object.assign(originals.at(-1), { recognitionItemIds: ["b"], rounds: 5 });
   const sequence = { id: "sequence", title: "Prova", therapistId: "adult", exerciseIds: kinds };
   const state = {
     schemaVersion: 1, therapists: [{ id: "adult", email: "adult@example.test", role: "Terapista" }],
@@ -20,12 +21,22 @@ export async function checkExerciseCopyMigration(database, migrate) {
       items: [{
         id: "turn", exerciseId: "number-quantity", kind: "number-quantity", exerciseTitle: "Conta", quantityErrorless: true,
         responses: [{ answerId: "quantity:2:2:manual:1", label: "Due", correct: true, firstAttempt: true }],
+      }, {
+        id: "size-turn", exerciseId: "size-comparison", kind: "size-comparison", exerciseTitle: "Grande e Piccolo",
+        target: { itemId: "b", word: "Tocca il più piccolo · b", category: "Test" },
+        options: ["Grande", "Piccolo"].map(word => ({ itemId: "b", word, category: "Test" })),
+        responses: [{ answerId: "size:small", label: "Piccolo", correct: true, firstAttempt: true }],
       }],
     }],
   };
   const options = { database, accountId, now, email: "copies@example.test", displayName: "Fixture" };
   await persistRelationalShadow({ ...options, state, rawState: JSON.stringify(state), sourceRevision: 1 });
   const legacy = await loadRelationalState(database, accountId);
+  const sizeExercise = legacy.exercises.find(item => item.id === "size-comparison");
+  assert.deepEqual([sizeExercise.kind, sizeExercise.rounds, sizeExercise.recognitionItemIds], ["size-comparison", 5, ["b"]]);
+  const sizeTurn = legacy.sessionHistory[0].items[1];
+  assert.deepEqual([sizeTurn.kind, sizeTurn.target.word, sizeTurn.options.map(item => item.word), sizeTurn.responses[0].answerId],
+    ["size-comparison", "Tocca il più piccolo · b", ["Grande", "Piccolo"], "size:small"]);
   assert.equal(await hasExerciseCopyColumns(database), false);
   await migrate();
   assert.equal(await hasExerciseCopyColumns(database), true);

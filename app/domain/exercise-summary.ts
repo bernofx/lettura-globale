@@ -22,6 +22,11 @@ export function exerciseSummary(exercise: Exercise, wordFor: (id: string) => str
   const kind = exercise.kind ?? "recognition";
   const rounds = exercise.rounds ?? 6;
   const display = exercise.presentation === "words" ? "solo parole" : "foto + parole";
+  if (kind === "size-comparison") {
+    const source = exercise.recognitionItemIds?.length ? names(exercise.recognitionItemIds, wordFor) || "immagini non disponibili"
+      : exercise.recognitionCategories?.join(", ") || "tutte le immagini";
+    return `Grande e Piccolo · ${turns(rounds)} · ${source}`;
+  }
   if (kind === "sentence-matching") {
     const freedom = exercise.sentenceDifficulty === 2 ? "variano soggetto e azione" : "varia l’azione";
     return `Frase → immagine · ${turns(rounds)} · ${exercise.sentenceOptionCount ?? 2} immagini · ${freedom}`;

@@ -10,6 +10,7 @@ function imageCredits(exercise: Exercise, library: LibraryItem[], presentation: 
   const kind = exerciseKind(exercise);
   const ids = new Set<string>();
   if ((kind === "recognition" && presentation === "images") || kind === "sentence-matching") exercise.optionIds.forEach(id => ids.add(id));
+  if (kind === "size-comparison" && exercise.promptId) ids.add(exercise.promptId);
   if (kind === "articles") exercise.articleItemIds?.forEach(id => ids.add(id));
   if (kind === "naming") exercise.namingItemIds?.forEach(id => ids.add(id));
   if (kind === "word-categories") {

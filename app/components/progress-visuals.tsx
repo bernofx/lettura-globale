@@ -1,7 +1,7 @@
 import { BarChart3 } from "lucide-react";
 import { progressMonthOrdinal, trendSegments } from "../domain/progress-trend";
 
-export type ProgressKind = "recognition" | "articles" | "word-categories" | "naming" | "number-quantity" | "sentence-matching";
+export type ProgressKind = "recognition" | "articles" | "word-categories" | "naming" | "number-quantity" | "sentence-matching" | "size-comparison";
 export type ProgressCell = { total: number; correct: number; percent: number | null };
 
 export function ProgressScore({ cell }: { cell: ProgressCell }) {
@@ -19,6 +19,7 @@ export const progressKindSeries: { key: ProgressKind; label: string; color: stri
   { key: "word-categories", label: "Parola → categoria", color: "#c46a16" },
   { key: "naming", label: "Mix and vary", color: "#c2427c" },
   { key: "number-quantity", label: "Numero quantità", color: "#8a44bd" },
+  { key: "size-comparison", label: "Grande e Piccolo", color: "#477544" },
   { key: "sentence-matching", label: "Abbina la frase", color: "#1f6f94" },
 ];
 

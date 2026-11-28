@@ -1,3 +1,4 @@
+import { sizeLabel } from "./size-comparison.ts";
 import { progressAttemptLookup, type ProgressHistory, type ProgressExercise } from "./progress-data.ts";
 
 export type ProgressCsvAttempt = {
@@ -26,6 +27,7 @@ const kindLabels: Record<ProgressKind, string> = {
   "word-categories": "Parola nella categoria",
   naming: "Mix and vary",
   "number-quantity": "Numero quantità",
+  "size-comparison": "Grande e Piccolo",
   "sentence-matching": "Abbina la frase",
 };
 
@@ -100,7 +102,7 @@ export function buildProgressCsv(attempts: ProgressCsvAttempt[], context: Progre
 
   const detailHeader = ["data", "esercizio_id", "esercizio", "competenza", "parola", "risposta", "corretto", "primo_tentativo", "modalita", "apprendimento_senza_errori"];
   const detailRows = entries.map(({ attempt, kind, title, word }) => [
-    attempt.createdAt, attempt.exerciseId, title, kindLabels[kind], word, itemMap.get(attempt.answerId) ?? attempt.answerId, attempt.correct ? "Sì" : "No",
+    attempt.createdAt, attempt.exerciseId, title, kindLabels[kind], word, sizeLabel(attempt.answerId) ?? itemMap.get(attempt.answerId) ?? attempt.answerId, attempt.correct ? "Sì" : "No",
     attempt.firstAttempt ? "Sì" : "No", attempt.mode === "test" ? "Valutazione" : "Insegnamento", attempt.quantityErrorless ? "Sì" : "No",
   ]);
   const sections = [

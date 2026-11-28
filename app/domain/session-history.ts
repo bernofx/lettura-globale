@@ -1,3 +1,4 @@
+import { sizeLabel, sizeInstruction, type SizeAnswer } from "./size-comparison.ts";
 import type { AttemptEvent, HelpEventRecord, SessionMode } from "./session-events";
 import { quantityAnswerLabel } from "./quantity-exercise.ts";
 
@@ -23,7 +24,7 @@ export type SessionHistoryItem = {
   id: string;
   exerciseId: string;
   exerciseTitle: string;
-  kind: "recognition" | "articles" | "word-categories" | "naming" | "number-quantity" | "sentence-matching";
+  kind: "recognition" | "articles" | "word-categories" | "naming" | "number-quantity" | "sentence-matching" | "size-comparison";
   presentation?: "images" | "words";
   target?: HistoryImageSnapshot;
   options: HistoryImageSnapshot[];
@@ -49,7 +50,7 @@ export type SessionHistoryRecord = {
 };
 
 export function historyItemUsesArtwork(item: Pick<SessionHistoryItem, "kind" | "presentation">) {
-  return item.kind === "articles" || item.kind === "naming" || item.kind === "sentence-matching" || (item.kind === "recognition" && item.presentation !== "words");
+  return item.kind === "size-comparison" || item.kind === "articles" || item.kind === "naming" || item.kind === "sentence-matching" || (item.kind === "recognition" && item.presentation !== "words");
 }
 
 type HistoryExercise = {
@@ -58,6 +59,7 @@ type HistoryExercise = {
   title: string;
   kind?: SessionHistoryItem["kind"];
   presentation?: "images" | "words";
+  sizeTarget?: SizeAnswer;
   promptId?: string;
   optionIds: string[];
 };
@@ -90,6 +92,7 @@ export function buildSessionHistoryItems(
     exerciseMap.set(exercise.id, exercise);
     exerciseMap.set(exercise.sourceExerciseId ?? exercise.id, exercise);
   });
+  const turnsByItemId = new Map(plan.map((turn, index) => [`${sessionId}:${turn.id}:${index}`, turn]));
   const sessionAttempts = attempts.filter((attempt) => attempt.sessionId === sessionId);
   const groups = new Map<string, AttemptEvent[]>();
   sessionAttempts.forEach((attempt) => {
@@ -99,12 +102,14 @@ export function buildSessionHistoryItems(
 
   return [...groups.entries()].map(([id, responses]) => {
     const first = responses[0];
-    const exercise = exerciseMap.get(first.exerciseId);
+    const exercise = turnsByItemId.get(id) ?? exerciseMap.get(first.exerciseId);
     const targetId = first.wordId ?? exercise?.promptId;
     const itemHelps = helps.filter((help) => help.sessionId === sessionId && (
       help.sessionItemId === first.sessionItemId || (!first.sessionItemId && help.exerciseId === first.exerciseId && help.wordId === targetId)
     ));
     const optionIds = first.optionIds?.length ? first.optionIds : exercise?.optionIds?.length ? exercise.optionIds : targetId ? [targetId] : [];
+    const image = snapshotImage(targetId ? itemMap.get(targetId) : undefined);
+    const sizeTarget = exercise?.kind === "size-comparison" ? exercise.sizeTarget : undefined;
     return {
       id,
       exerciseId: first.exerciseId,
@@ -112,11 +117,11 @@ export function buildSessionHistoryItems(
       kind: exercise?.kind ?? "recognition",
       presentation: exercise?.presentation,
       quantityErrorless: first.quantityErrorless || undefined,
-      target: snapshotImage(targetId ? itemMap.get(targetId) : undefined),
-      options: optionIds.map((optionId) => snapshotImage(itemMap.get(optionId))).filter((item): item is HistoryImageSnapshot => Boolean(item)),
+      target: sizeTarget && image ? { ...image, word: `${sizeInstruction(sizeTarget)} · ${image.word}` } : image,
+      options: sizeTarget && image ? optionIds.map(id => ({ ...image, word: sizeLabel(id) ?? id })) : optionIds.map((optionId) => snapshotImage(itemMap.get(optionId))).filter((item): item is HistoryImageSnapshot => Boolean(item)),
       responses: responses.map((attempt) => ({
         answerId: attempt.answerId,
-        label: itemMap.get(attempt.answerId)?.word ?? quantityAnswerLabel(attempt.answerId) ?? attempt.answerId,
+        label: sizeLabel(attempt.answerId) ?? itemMap.get(attempt.answerId)?.word ?? quantityAnswerLabel(attempt.answerId) ?? attempt.answerId,
         correct: attempt.correct,
         firstAttempt: attempt.firstAttempt,
         createdAt: attempt.createdAt,

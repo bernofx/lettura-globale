@@ -33,7 +33,7 @@ export function remoteExerciseControls(kind: string | undefined) {
     judgement: kind === "naming" || kind === "number-quantity",
     helped: kind === "naming",
     retry: kind === "number-quantity",
-    speak: kind === "recognition" || kind === "sentence-matching" || kind === "number-quantity",
+    speak: kind === "size-comparison" || kind === "recognition" || kind === "sentence-matching" || kind === "number-quantity",
   };
 }
 
