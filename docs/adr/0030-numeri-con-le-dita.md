@@ -10,7 +10,7 @@ Il bambino vede una cifra grande da 1 a 5 sopra le carte. Se l’adulto abilita 
 
 | Uno | Due | Tre | Quattro | Cinque |
 | --- | --- | --- | --- | --- |
-| ![Pollice](0030-dita/mano-1.webp) | ![Pollice e indice](0030-dita/mano-2.webp) | ![Pollice, indice e medio](0030-dita/mano-3.webp) | ![Quattro dita con il mignolo piegato](0030-dita/mano-4.webp) | ![Mano aperta](0030-dita/mano-5.webp) |
+| ![Pollice aperto di lato, altre quattro dita piegate](0030-dita/mano-1.webp) | ![Pollice e indice](0030-dita/mano-2.webp) | ![Pollice, indice e medio](0030-dita/mano-3.webp) | ![Quattro dita con il mignolo piegato](0030-dita/mano-4.webp) | ![Mano aperta](0030-dita/mano-5.webp) |
 
 Le cinque illustrazioni mostrano la stessa mano, orientata nello stesso verso, con il conteggio a partire dal pollice. Fonte e autore delle cinque immagini: OpenAI ImageGen, 28 novembre 2026. Licenza registrata come per le illustrazioni generate del catalogo: «Uso interno del progetto».
 
@@ -21,6 +21,14 @@ Le cinque illustrazioni mostrano la stessa mano, orientata nello stesso verso, c
 - **Pronuncia il numero** inizialmente attiva, disattivabile anche se il volume generale è acceso.
 - Mescolare i bersagli in gruppi da cinque senza ripetizioni, evitando anche la ripetizione immediata fra gruppi. Mescolare separatamente le carte. Memorizzare le opzioni all’avvio della sessione e conservarle al nuovo tentativo e alla ripresa. Il comando esplicito del terapista per rimescolare può cambiarne l’ordine.
 - Riutilizzare feedback, primo tentativo, correzioni, aiuti e avanzamento del motore di sessione. Prevedere avvio rapido, catalogo, copie di sequenza, riepilogo dall’occhio e anteprime pubbliche. Su telefono anche cinque carte devono rimanere intere e raggiungibili da touch e tastiera nei tre temi.
+
+## Cinque carte su telefono
+
+Su telefono in verticale, con quattro distrattori disporre le cinque carte su due colonne: due nella prima riga, due nella seconda e l’ultima centrata. Ogni posizione ha la stessa area di tocco. Anche la quinta può ospitare la risposta corretta. Lasciare 12 px fra carte adiacenti e mantenere visibili cifra e feedback. I due distrattori predefiniti offrono un punto di partenza con tre scelte. Se l’adulto sceglie quattro distrattori, anche il telefono mostra tutte le alternative.
+
+Nel prototipo statico, con cinque immagini caricate e senza scorrimento, Chromium misura carte da 142 × 120 px in una finestra da 320 × 568 e da 177 × 177 px a 390 × 844. Le misure riguardano il prototipo. Per la PR applicativa verificare la schermata completa, inclusi controlli di sessione, feedback e spazio disponibile nel browser mobile.
+
+[Anteprima da 320 px](0030-dita/anteprima-320.webp) · [Anteprima da 390 px](0030-dita/anteprima-390.webp)
 
 ## Modello proposto e compatibilità
 
