@@ -1,3 +1,4 @@
+import { ExerciseChoices } from "../../shared/ui/exercise-choices";
 import { useState } from "react";
 import { NumericField } from "../../components/numeric-field";
 import { exerciseSummary } from "../../domain/exercise-summary";
@@ -11,10 +12,9 @@ export function FingerCountingFields({ distractorCount, autoPronounce, onChange 
   onChange: (change: Partial<HandSettings>) => void;
 }) {
   return <>
-    <label>Numero di distrattori<select value={distractorCount}
-      onChange={event => onChange({ distractorCount: Number(event.target.value) as HandSettings["distractorCount"] })}>
-      {[1, 2, 3, 4].map(count => <option key={count} value={count}>{count} · {count + 1} mani in tutto</option>)}
-    </select></label>
+    <ExerciseChoices compact label="Numero di distrattori" selected={distractorCount}
+      values={[[1, "1"], [2, "2"], [3, "3"], [4, "4"]] as const}
+      onSelect={count => onChange({ distractorCount: count })} />
     <CheckLine checked={autoPronounce} onChange={checked => onChange({ autoPronounce: checked })}
       title="Pronuncia il numero" detail="Legge la cifra all’inizio del turno." />
   </>;

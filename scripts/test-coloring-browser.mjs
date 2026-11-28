@@ -232,6 +232,38 @@ async function assertGameIgnoresBack(selector) {
   assert.ok(await evaluate(`(() => { const element = document.querySelector(${JSON.stringify(selector)}); return Boolean(element?.isConnected && (element.tagName !== "DIALOG" || element.open)); })()`), "Escape leaves the game open and visible");
 }
 
+async function checkHandLayout(count) {
+  for (const [width, height] of [[320, 568], [390, 844], [1280, 800]]) {
+    await viewport(width, height);
+    for (const style of ["classic", "studio", "playful"]) {
+      await evaluate(`document.documentElement.dataset.style = ${JSON.stringify(style)}`);
+      await send("Runtime.evaluate", { expression: "document.fonts.ready", awaitPromise: true });
+      await delay(250);
+      const layout = await evaluate(`(() => {
+        const box = el => el.getBoundingClientRect().toJSON();
+        const prompt = document.querySelector('.finger-prompt');
+        return { cards: [...document.querySelectorAll('.finger-grid button')].map(box),
+          board: box(document.querySelector('.finger-board')), digit: box(prompt.querySelector('strong')),
+          instruction: box(prompt.querySelector('small')) };
+      })()`);
+      const {cards, board, digit, instruction} = layout;
+      const center = box => box.left + box.width / 2;
+      const context = `${count} mani a ${width} × ${height} in ${style}`;
+      assert.equal(cards.length, count, context);
+      assert.ok(Math.abs(center(digit) - center(instruction)) < 2 && Math.abs(center(digit) - center(board)) < 2, context);
+      assert.ok(cards.every(b => Math.abs(b.width - b.height) < 2 && b.width >= 44 && b.left >= 0
+        && b.right <= width + 1 && b.top >= 0 && b.bottom <= height + 1), context);
+      const byRow = Map.groupBy(cards, card => Math.round(card.top));
+      assert.deepEqual([...byRow.values()].map(row => row.length), width === 1280 ? [count]
+        : count === 5 ? [2, 2, 1] : [2, 1], context);
+      for (const row of byRow.values()) {
+        assert.ok(Math.abs((row[0].left + row.at(-1).right) / 2 - center(board)) < 2, context);
+      }
+      assert.ok(Math.abs((cards[0].top + cards.at(-1).bottom) / 2 - (board.top + board.height / 2)) < 2, context);
+    }
+  }
+}
+
 async function viewport(width, height) {
   await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true });
   await wait(`innerWidth === ${width} && innerHeight === ${height}`);
@@ -1345,7 +1377,7 @@ try {
   for (const name of editors) {
     await button(name);
     if (name === "Numeri con le dita") {
-      assert.deepEqual(await evaluate("[document.querySelector('.exercise-builder select').value, document.querySelector('.exercise-builder input[type=checkbox]').checked]"), ["2", true]);
+      assert.deepEqual(await evaluate("[document.querySelector('.exercise-builder .compact-choices [aria-pressed=true]').textContent, document.querySelector('.exercise-builder input[type=checkbox]').checked]"), ["2", true]);
       await button("Annulla");
       continue;
     }
@@ -1535,24 +1567,16 @@ try {
   await button("Chiudi");
   console.log("PASS Grande e Piccolo: due aree uguali, dimensioni diverse, correzione del primo tentativo.");
   await button("Numeri con le dita");
-  await evaluate("const field = document.querySelector('.exercise-builder select'); field.value = '4'; field.dispatchEvent(new Event('change', { bubbles: true }));");
+  await button("4");
+  await wait("document.querySelector('.builder-summary').textContent.includes('5 mani')");
   await button("Salva esercizio");
   await wait("[...document.querySelectorAll('.exercise-row h3')].some(el => el.textContent === 'Numeri con le dita')");
   await evaluate("[...document.querySelectorAll('.exercise-row')].find(row => row.querySelector('h3').textContent === 'Numeri con le dita').querySelector('.exercise-actions button').click()");
   await wait("document.querySelectorAll('.finger-grid img').length === 5 && [...document.querySelectorAll('.finger-grid img')].every(i=>i.naturalWidth === 480)");
-  for (const [width, height] of [[320, 568], [390, 844]]) {
-    await viewport(width, height);
-    for (const style of ["classic", "studio", "playful"]) {
-      await evaluate(`document.documentElement.dataset.style = ${JSON.stringify(style)}`);
-      const fits = await evaluate(`(() => {
-        const r = [...document.querySelectorAll('.finger-grid button')].map(el => el.getBoundingClientRect());
-        return r.every(b => b.width >= 44 && b.height >= 44 && b.left >= 0 && b.right <= innerWidth + 1 && b.top >= 0 && b.bottom <= innerHeight)
-          && r[0].top === r[1].top && r[2].top === r[3].top && r[4].top > r[3].top
-          && Math.abs(r[4].left + r[4].width / 2 - (r[0].left + r[1].right) / 2) < 2;
-      })()`);
-      assert.ok(fits, `Cinque carte a ${width} × ${height} in ${style}`);
-    }
-  }
+  await checkHandLayout(5);
+  const gestures = await evaluate("[...document.querySelectorAll('.finger-grid button')].map(el => el.getAttribute('aria-label'))");
+  assert.equal(new Set(gestures).size, 5);
+  assert.ok(gestures.every(label => /pollice|mignolo|mano aperta/i.test(label)));
   const fingerId = "fingers:" + await evaluate("document.querySelector('.finger-prompt strong').textContent");
   await evaluate(`[...document.querySelectorAll('.finger-grid button')].find(el => el.dataset.answerId !== "${fingerId}").click()`);
   await wait("document.querySelector('.wrong-mark')");
@@ -1585,8 +1609,10 @@ try {
   const beforeAttempts = state.attempts.length;
   for (const speak of [true, false]) {
     handPreviewFixture.exercises[0].autoPronounce = speak;
+    handPreviewFixture.exercises[0].distractorCount = speak ? 1 : 2;
     await send("Page.navigate", { url: `${origin}/?preview=${handToken}` });
-    await wait("document.querySelectorAll('.public-preview-shell .finger-grid button').length === 2");
+    await wait(`document.querySelectorAll('.public-preview-shell .finger-grid button').length === ${speak ? 2 : 3}`);
+    if (!speak) await checkHandLayout(3);
     const digit = await evaluate("document.querySelector('.finger-prompt strong').textContent");
     const spoken = ["uno", "due", "tre", "quattro", "cinque"][Number(digit) - 1];
     if (speak) await wait(`window.handSpeech.includes(${JSON.stringify(spoken)})`);

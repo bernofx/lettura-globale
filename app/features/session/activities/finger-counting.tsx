@@ -30,24 +30,26 @@ export function FingerCountingSession({ exercise, previewLabel, mode, total, cur
       <SessionTools {...tools} protectedExit={!previewLabel} />
     </div>
     <div className="session-body">
-      <button className="sentence-prompt finger-prompt" type="button" aria-label={`Riascolta: ${target?.spoken}`}
+      <button className="finger-prompt" type="button" aria-label={`Riascolta: ${target?.spoken}`}
         onClick={() => target && speakWord(target.spoken)}><strong>{target?.digit}</strong><small>Tocca la mano corretta</small></button>
-      <div className={`answer-grid finger-grid options-${exercise.optionIds.length}`}>
-        {exercise.optionIds.map(id => {
-          const card = fingerCard(id);
-          if (!card) return null;
-          const correct = answerState === "correct" && id === target?.id;
-          const wrong = id === wrongAnswerId;
-          return <button type="button" key={id} data-answer-id={id} aria-label={card.label}
-            className={`answer-card ${correct ? "correct" : wrong ? "wrong" : ""}`} disabled={answerState === "correct"}
-            onClick={() => onChoose(id)}>
-            {/* Bundled, versioned assets also work from the offline cache. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={card.image} width={480} height={480} alt="" draggable={false} />
-            {correct && <i className="choice-mark correct-mark" aria-hidden="true"><Check /></i>}
-            {wrong && <i className="choice-mark wrong-mark" aria-hidden="true"><X /></i>}
-          </button>;
-        })}
+      <div className="finger-board">
+        <div className={`answer-grid finger-grid hands-${exercise.optionIds.length}`}>
+          {exercise.optionIds.map(id => {
+            const card = fingerCard(id);
+            if (!card) return null;
+            const correct = answerState === "correct" && id === target?.id;
+            const wrong = id === wrongAnswerId;
+            return <button type="button" key={id} data-answer-id={id} aria-label={card.description}
+              className={`answer-card ${correct ? "correct" : wrong ? "wrong" : ""}`} disabled={answerState === "correct"}
+              onClick={() => onChoose(id)}>
+              {/* Bundled, versioned assets also work from the offline cache. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={card.image} width={480} height={480} alt="" draggable={false} />
+              {correct && <i className="choice-mark correct-mark" aria-hidden="true"><Check /></i>}
+              {wrong && <i className="choice-mark wrong-mark" aria-hidden="true"><X /></i>}
+            </button>;
+          })}
+        </div>
       </div>
       <AnswerFeedback state={answerState}>{answerState === "wrong" ? "Riprova" : answerState === "correct" ? "Ben fatto!" : ""}</AnswerFeedback>
     </div>
