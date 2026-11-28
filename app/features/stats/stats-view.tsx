@@ -42,7 +42,7 @@ export function StatsView({ dataFirst = false, child, therapist, therapists, att
 }
 
 function historyArtworkItem(snapshot: HistoryImageSnapshot): LibraryItem {
-  return { id: snapshot.itemId, word: snapshot.word, category: snapshot.category, emoji: snapshot.emoji, image: snapshot.remoteImageId ? `/api/media/${encodeURIComponent(snapshot.remoteImageId)}` : snapshot.image, imageKey: snapshot.imageKey, remoteImageId: snapshot.remoteImageId, source: "Storico sessione", license: "Archiviata", author: "—" };
+  return { id: snapshot.itemId ?? snapshot.word, word: snapshot.word, category: snapshot.category, emoji: snapshot.emoji, image: snapshot.remoteImageId ? `/api/media/${encodeURIComponent(snapshot.remoteImageId)}` : snapshot.image, imageKey: snapshot.imageKey, remoteImageId: snapshot.remoteImageId, source: "Storico sessione", license: "Archiviata", author: "—" };
 }
 
 function SessionHistoryCard({ record, therapistName, canEditComment, canDelete, onSaveComment, onDelete }: { record: SessionHistoryRecord; therapistName?: Therapist; canEditComment: boolean; canDelete: boolean; onSaveComment: (id: string, comment: string) => void; onDelete: (id: string, label: string) => void }) {

@@ -533,3 +533,56 @@ html select:not([multiple]):hover{border-color:#c9c3ee}
 
 /* Only the artwork changes scale; both answer cards keep the same touch target. */
 .sentence-answer-card[data-answer-id="size:small"] > .answer-art { transform: scale(.43); }
+
+.finger-counting-session .session-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) 2rem;
+  gap: 8px;
+  padding: 8px 0;
+}
+.finger-prompt {
+  display: grid;
+  justify-items: center;
+  justify-self: center;
+  text-align: center;
+  min-height: 44px;
+  padding: 4px 16px;
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+}
+.finger-prompt strong { font-size: clamp(42px, 8vh, 80px); line-height: 1; }
+.finger-prompt small { color: var(--muted); }
+.finger-board { container-type: size; display: grid; place-items: center; min-height: 0; }
+.session-screen .finger-grid {
+  --columns: 2;
+  --rows: 1;
+  --gap: 12px;
+  /* Size each square against both dimensions of the available play area. */
+  --side: min(420px, calc((100cqw + var(--gap)) / var(--columns) - var(--gap)), calc((100cqh + var(--gap)) / var(--rows) - var(--gap)));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  inline-size: min(100%, calc(var(--columns) * (var(--side) + var(--gap)) - var(--gap) + 0.5px));
+  gap: var(--gap);
+}
+.finger-grid.hands-3 { --columns: 3; }
+.finger-grid.hands-4 { --columns: 4; }
+.finger-grid.hands-5 { --columns: 5; }
+.finger-grid .answer-card { flex: none; width: var(--side); aspect-ratio: 1; padding: 4px; transition-property: background-color, border-color, box-shadow; }
+.finger-grid .answer-card img { width: 100%; height: 100%; min-height: 0; object-fit: contain; background-color: white; border-radius: inherit; filter: contrast(1.02); }
+.finger-counting-session .answer-feedback { margin: 0; align-self: center; }
+@media (min-width: 1101px) {
+  .finger-board .hands-5 { align-self: start; margin-block-start: clamp(0px, calc((100cqh - var(--side)) / 2), 24px); }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .finger-grid.hands-4 { --columns: 2; --rows: 2; }
+  .finger-grid.hands-5 { --columns: 3; --rows: 2; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .finger-grid.hands-2 { --columns: 1; --rows: 2; }
+  .finger-grid:is(.hands-3, .hands-4) { --columns: 2; --rows: 2; }
+  .finger-grid.hands-5 { --columns: 2; --rows: 3; }
+}

@@ -21,7 +21,7 @@ const settingNames: Partial<Record<keyof Exercise, string>> = {
 
 const optionLabels: Record<string, string> = {
   recognition: "Trova la parola", articles: "IL/LA", "word-categories": "Parola nella categoria", naming: "Mix and vary",
-  "number-quantity": "Numero quantità", "sentence-matching": "Abbina la frase", "size-comparison": "Grande e Piccolo", fixed: "Fissa", random: "Casuale",
+  "number-quantity": "Numero quantità", "sentence-matching": "Abbina la frase", "size-comparison": "Grande e Piccolo", "finger-counting": "Numeri con le dita", fixed: "Fissa", random: "Casuale",
   images: "Immagini", words: "Parole", "same-category": "Stessa categoria", all: "Tutte",
   candy: "Caramelle", stone: "Sassolini", ladybug: "Coccinelle",
 };

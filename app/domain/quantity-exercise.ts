@@ -16,9 +16,17 @@ export function createQuantityRounds(config: { rounds?: number; min?: number; ma
   const min = clampQuantity(config.min, 1);
   const max = Math.max(min, clampQuantity(config.max, 10));
   const rounds = Math.min(50, Math.max(1, Math.trunc(config.rounds ?? 6)));
+  const nextTarget = drawNumberWithoutRepeats(min, max, random);
+  return Array.from({ length: rounds }, () => ({
+    target: nextTarget(),
+    object: config.objectSet && config.objectSet !== "mixed" ? config.objectSet : objects[Math.floor(random() * objects.length)],
+  }));
+}
+
+export function drawNumberWithoutRepeats(min: number, max: number, random: () => number) {
   let bag: number[] = [];
   let previous: number | undefined;
-  return Array.from({ length: rounds }, () => {
+  return () => {
     if (!bag.length) {
       bag = Array.from({ length: max - min + 1 }, (_, index) => min + index);
       for (let index = bag.length - 1; index > 0; index--) {
@@ -32,8 +40,8 @@ export function createQuantityRounds(config: { rounds?: number; min?: number; ma
     }
     const target = bag.pop()!;
     previous = target;
-    return { target, object: config.objectSet && config.objectSet !== "mixed" ? config.objectSet : objects[Math.floor(random() * objects.length)] };
-  });
+    return target;
+  };
 }
 
 export function quantityObjectLabel(object: QuantityObject, count: number) {

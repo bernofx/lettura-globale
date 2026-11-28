@@ -2,7 +2,7 @@
 
 ## Stato
 
-Proposto. La PR presenta le immagini e il comportamento da approvare prima di introdurre il tipo di esercizio nei dati salvati.
+Approvato e implementato. Le cinque illustrazioni della prima versione sono distribuite con l’app.
 
 ## Il turno
 
@@ -10,7 +10,7 @@ Il bambino vede una cifra grande da 1 a 5 sopra le carte. Se l’adulto abilita 
 
 | Uno | Due | Tre | Quattro | Cinque |
 | --- | --- | --- | --- | --- |
-| ![Pollice aperto di lato, altre quattro dita piegate](0030-dita/mano-1.webp) | ![Pollice e indice](0030-dita/mano-2.webp) | ![Pollice, indice e medio](0030-dita/mano-3.webp) | ![Quattro dita con il mignolo piegato](0030-dita/mano-4.webp) | ![Mano aperta](0030-dita/mano-5.webp) |
+| ![Pollice aperto di lato, altre quattro dita piegate](../../public/images/fingers/v1/mano-1.webp) | ![Pollice e indice](../../public/images/fingers/v1/mano-2.webp) | ![Pollice, indice e medio](../../public/images/fingers/v1/mano-3.webp) | ![Quattro dita con il mignolo piegato](../../public/images/fingers/v1/mano-4.webp) | ![Mano aperta](../../public/images/fingers/v1/mano-5.webp) |
 
 Le cinque illustrazioni mostrano la stessa mano, orientata nello stesso verso, con il conteggio a partire dal pollice. Fonte e autore delle cinque immagini: OpenAI ImageGen, 28 novembre 2026. Licenza registrata come per le illustrazioni generate del catalogo: «Uso interno del progetto».
 

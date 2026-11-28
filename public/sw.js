@@ -1,6 +1,7 @@
-const CACHE_NAME = "lettura-globale-v127";
+const CACHE_NAME = "lettura-globale-v130";
 const APP_SHELL = [
   "/", "/manifest.webmanifest", "/lettura-globale-icon-v2.png",
+  ...[1, 2, 3, 4, 5].map(digit => `/images/fingers/v1/mano-${digit}.webp`),
   "/images/quantity/candy.webp", "/images/quantity/ladybug.webp", "/images/quantity/stone.webp",
 ];
 

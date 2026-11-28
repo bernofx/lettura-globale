@@ -122,8 +122,8 @@ export async function POST(request: Request) {
       exercise.recognitionItemIds = ids;
       ids.forEach(id => referencedIds.add(id));
     }
-    else if (exercise.kind === "number-quantity") {
-      // This exercise uses vector objects and needs no library assets.
+    else if (exercise.kind === "number-quantity" || exercise.kind === "finger-counting") {
+      // These activities use bundled artwork.
     }
     else if (exercise.kind === "sentence-matching") {
       if (exercise.sentenceItemIds?.length) exercise.sentenceItemIds.forEach((id) => referencedIds.add(id));

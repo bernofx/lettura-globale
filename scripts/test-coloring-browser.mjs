@@ -20,6 +20,12 @@ const therapist = { id: "adult-coloring-demo", firstName: "Demo", lastName: "Gio
 const sharedPreviewFixture = { schemaVersion: 1, kind: "exercise", title: "Anteprima demo",
   library: [{ id: "cane", word: "cane", category: "Animali", article: "IL", emoji: "🐕" }, { id: "mela", word: "mela", category: "Cibi", article: "LA", emoji: "🍎" }],
   exercises: [{ id: "preview-demo", kind: "recognition", title: "Anteprima demo", recognitionMode: "fixed", promptId: "cane", optionIds: ["cane", "mela"], presentation: "images", rounds: 1 }] };
+const handPreviewFixture = {
+  schemaVersion: 1, kind: "exercise", title: "Numeri con le dita", library: [],
+  exercises: [{ id: "hands", title: "Numeri con le dita", kind: "finger-counting", rounds: 1,
+    distractorCount: 1, optionIds: [], autoPronounce: true, updatedAt: "" }],
+};
+const handToken = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
 const state = { schemaVersion: 1, therapists: [therapist], children: [], library: [], exercises: [], sequences: [], attempts: [], helps: [], sessionHistory: [] };
 let stateRevision = 1;
 let copyEditorReady = false;
@@ -64,7 +70,7 @@ socket.addEventListener("message", event => {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/shared-launch/")) {
       void send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "application/json" }],
-        body: Buffer.from(JSON.stringify(sharedPreviewFixture)).toString("base64") });
+        body: Buffer.from(JSON.stringify(url.pathname.endsWith(handToken) ? handPreviewFixture : sharedPreviewFixture)).toString("base64") });
       return;
     }
     if (url.pathname === drawingsPath) {
@@ -224,6 +230,42 @@ async function assertGameIgnoresBack(selector) {
     await delay(50);
   }
   assert.ok(await evaluate(`(() => { const element = document.querySelector(${JSON.stringify(selector)}); return Boolean(element?.isConnected && (element.tagName !== "DIALOG" || element.open)); })()`), "Escape leaves the game open and visible");
+}
+
+async function checkHandLayout(count) {
+  for (const [width, height] of [[320, 568], [390, 844], [1280, 800]]) {
+    await viewport(width, height);
+    for (const style of ["classic", "studio", "playful"]) {
+      await evaluate(`document.documentElement.dataset.style = ${JSON.stringify(style)}`);
+      await send("Runtime.evaluate", { expression: "document.fonts.ready", awaitPromise: true });
+      await delay(250);
+      const layout = await evaluate(`(() => {
+        const box = el => el.getBoundingClientRect().toJSON();
+        const prompt = document.querySelector('.finger-prompt');
+        return { cards: [...document.querySelectorAll('.finger-grid button')].map(box),
+          board: box(document.querySelector('.finger-board')), digit: box(prompt.querySelector('strong')),
+          instruction: box(prompt.querySelector('small')) };
+      })()`);
+      const {cards, board, digit, instruction} = layout;
+      const center = box => box.left + box.width / 2;
+      const context = `${count} mani a ${width} × ${height} in ${style}`;
+      assert.equal(cards.length, count, context);
+      assert.ok(Math.abs(center(digit) - center(instruction)) < 2 && Math.abs(center(digit) - center(board)) < 2, context);
+      assert.ok(cards.every(b => Math.abs(b.width - b.height) < 2 && b.width >= 44 && b.left >= 0
+        && b.right <= width + 1 && b.top >= 0 && b.bottom <= height + 1), context);
+      const byRow = Map.groupBy(cards, card => Math.round(card.top));
+      assert.deepEqual([...byRow.values()].map(row => row.length), width === 1280 ? [count]
+        : count === 5 ? [2, 2, 1] : [2, 1], context);
+      for (const row of byRow.values()) {
+        assert.ok(Math.abs((row[0].left + row.at(-1).right) / 2 - center(board)) < 2, context);
+      }
+      if (width === 1280 && count === 5) {
+        assert.ok(cards[0].top >= board.top && cards[0].top - board.top <= 25, context);
+      } else {
+        assert.ok(Math.abs((cards[0].top + cards.at(-1).bottom) / 2 - (board.top + board.height / 2)) < 2, context);
+      }
+    }
+  }
 }
 
 async function viewport(width, height) {
@@ -1335,9 +1377,14 @@ try {
   console.log("PASS Matita: avviso, distacco pigro del solo passo ripetuto, copia stabile, autore e duplicazione dal catalogo.");
   await viewport(320, 800);
   const editors = await evaluate("[...document.querySelectorAll('.new-exercise-actions button')].map(el => el.textContent)");
-  assert.equal(editors.length, 7);
+  assert.equal(editors.length, 8);
   for (const name of editors) {
     await button(name);
+    if (name === "Numeri con le dita") {
+      assert.deepEqual(await evaluate("[document.querySelector('.exercise-builder .compact-choices [aria-pressed=true]').textContent, document.querySelector('.exercise-builder input[type=checkbox]').checked]"), ["2", true]);
+      await button("Annulla");
+      continue;
+    }
     if (name === "Grande e Piccolo") {
       for (const style of ["classic", "studio", "playful"]) {
         await evaluate(`document.documentElement.dataset.style = ${JSON.stringify(style)}`);
@@ -1425,7 +1472,7 @@ try {
     }
     await button("Annulla");
   }
-  console.log("PASS Moduli: sette editor nei tre stili a 320 px, tre modalità, riepilogo e opzioni avanzate.");
+  console.log("PASS Moduli: otto editor a 320 px, tre modalità, riepilogo e opzioni avanzate.");
   // A migrated synthetic account that still has a legacy catalog must be able to bootstrap its missing models.
   state.exercises = [editable];
   state.sequences = [{ ...sequence, exerciseIds: [editable.id] }];
@@ -1523,6 +1570,37 @@ try {
   await wait("document.querySelector('.correct-mark')");
   await button("Chiudi");
   console.log("PASS Grande e Piccolo: due aree uguali, dimensioni diverse, correzione del primo tentativo.");
+  await button("Numeri con le dita");
+  await button("4");
+  await wait("document.querySelector('.builder-summary').textContent.includes('5 mani')");
+  await button("Salva esercizio");
+  await wait("[...document.querySelectorAll('.exercise-row h3')].some(el => el.textContent === 'Numeri con le dita')");
+  await evaluate("[...document.querySelectorAll('.exercise-row')].find(row => row.querySelector('h3').textContent === 'Numeri con le dita').querySelector('.exercise-actions button').click()");
+  await wait("document.querySelectorAll('.finger-grid img').length === 5 && [...document.querySelectorAll('.finger-grid img')].every(i=>i.naturalWidth === 480)");
+  await checkHandLayout(5);
+  // The last layout uses Giocoso. Compare the same hand on its pastel card and on white.
+  const cardSelector = ".finger-grid .answer-card:first-child";
+  const palm = await evaluate(`(() => {
+    const box = document.querySelector('${cardSelector} img').getBoundingClientRect();
+    return { x: Math.floor(box.left + box.width / 2) - 16, y: Math.floor(box.top + box.height / 2) - 16,
+      width: 32, height: 32, scale: 1 };
+  })()`);
+  const samplePalm = async () => (await send("Page.captureScreenshot", { format: "png", clip: palm })).data;
+  const pastelSample = await samplePalm();
+  await evaluate(`document.querySelector('${cardSelector}').style.backgroundColor = "white"`);
+  await wait(`getComputedStyle(document.querySelector('${cardSelector}')).backgroundColor === 'rgb(255, 255, 255)'`);
+  assert.ok(await samplePalm() === pastelSample, "Il colore della carta non deve alterare il palmo");
+  await evaluate(`document.querySelector('${cardSelector}').style.removeProperty("background-color")`);
+  const gestures = await evaluate("[...document.querySelectorAll('.finger-grid button')].map(el => el.getAttribute('aria-label'))");
+  assert.equal(new Set(gestures).size, 5);
+  assert.ok(gestures.every(label => /pollice|mignolo|mano aperta/i.test(label)));
+  const fingerId = "fingers:" + await evaluate("document.querySelector('.finger-prompt strong').textContent");
+  await evaluate(`[...document.querySelectorAll('.finger-grid button')].find(el => el.dataset.answerId !== "${fingerId}").click()`);
+  await wait("document.querySelector('.wrong-mark')");
+  await evaluate(`document.querySelector('[data-answer-id="${fingerId}"]').click()`);
+  await wait("document.querySelector('.correct-mark')");
+  await button("Chiudi");
+  console.log("PASS Numeri con le dita: cinque carte in tre temi, feedback di errore e risposta corretta.");
   // Finishing or closing a shared preview must not reopen it from the remembered link.
   // Here an adult is signed in, so the app returns to the profile choice; visitors see
   // the "Anteprima completata" screen with "Ricomincia" instead.
@@ -1540,6 +1618,33 @@ try {
   await wait("document.querySelector('.public-preview-shell .answer-card')");
   await evaluate("[...document.querySelectorAll('.public-preview-shell button')].find(b => b.textContent.trim() === 'Chiudi').click()");
   await previewStaysClosed("closing the preview does not restart it");
+  // A shared hand exercise has an empty vocabulary. Observe the speech request at the APK bridge.
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `
+    window.handSpeech = [];
+    window.LetturaGlobaleAndroid = { stop() {}, speak(text) { window.handSpeech.push(text); } };
+  ` });
+  const beforeAttempts = state.attempts.length;
+  for (const speak of [true, false]) {
+    handPreviewFixture.exercises[0].autoPronounce = speak;
+    handPreviewFixture.exercises[0].distractorCount = speak ? 1 : 2;
+    await send("Page.navigate", { url: `${origin}/?preview=${handToken}` });
+    await wait(`document.querySelectorAll('.public-preview-shell .finger-grid button').length === ${speak ? 2 : 3}`);
+    if (!speak) await checkHandLayout(3);
+    const digit = await evaluate("document.querySelector('.finger-prompt strong').textContent");
+    const spoken = ["uno", "due", "tre", "quattro", "cinque"][Number(digit) - 1];
+    if (speak) await wait(`window.handSpeech.includes(${JSON.stringify(spoken)})`);
+    else {
+      await delay(300);
+      assert.deepEqual(await evaluate("window.handSpeech"), []);
+    }
+    await evaluate(`document.querySelector('[data-answer-id="fingers:${digit}"]').click()`);
+    await previewStaysClosed("la prova pubblica termina");
+  }
+  assert.equal(state.attempts.length, beforeAttempts);
+  const cached = await send("Runtime.evaluate", { expression: `Promise.all([1,2,3,4,5].map(async n =>
+    (await caches.match('/images/fingers/v1/mano-' + n + '.webp'))?.headers.get('Content-Type')))`, awaitPromise: true, returnByValue: true });
+  assert.deepEqual(cached.result.value, Array(5).fill("image/webp"));
+  console.log("PASS Mani condivise: voce iniziale attiva o silenziosa, cinque immagini in cache e nessun tentativo registrato.");
   console.log("PASS Anteprima condivisa: a fine esercizio o con Chiudi l'anteprima non riparte da sola.");
 } finally {
   socket.close();

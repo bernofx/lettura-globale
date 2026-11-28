@@ -1,3 +1,4 @@
+import { ExerciseChoices } from "../../shared/ui/exercise-choices";
 import { useEffect, useRef, useState } from "react";
 import { hasSameCategoryDistractors, recognitionModeFor, recognitionTargetsFor } from "../../domain/activity-generation";
 import { availableForRecognition, hasArtwork } from "../../domain/library-availability";
@@ -13,17 +14,6 @@ type AlternativeSource = DistractorSource | "manual";
 type Count = 1 | 2 | 3 | 4;
 const counts = [1, 2, 3, 4] as const;
 const stepNames = ["Origine delle parole", "Distrattori", "Opzioni e riepilogo"];
-
-function Choices<T extends string | number>({ label, values, selected, onSelect, compact }: {
-  compact?: boolean; label: string; values: ReadonlyArray<readonly [T, string]>; selected: T; onSelect: (value: T) => void;
-}) {
-  return <fieldset className="recognition-choices"><legend>{label}</legend>
-    <div className={compact ? "builder-mode recognition-modes compact-choices" : "builder-mode recognition-modes"}>
-      {values.map(([value, text]) => <button type="button" key={value} aria-pressed={selected === value}
-        className={selected === value ? "selected" : ""} onClick={() => onSelect(value)}>{text}</button>)}
-    </div>
-  </fieldset>;
-}
 
 function Categories({ options, selected, onChange }: { options: string[]; selected: string[]; onChange: (values: string[]) => void }) {
   return <div className="filter-chips" role="group" aria-label="Categorie disponibili">
@@ -149,7 +139,7 @@ export function RecognitionWizard({ exercise, library, editNotice, onClose, onSa
       </ol>
       <h3 ref={heading} tabIndex={-1}><small>Passo {step} di 3</small>{stepNames[step - 1]}</h3>
       {step === 1 && <>
-        <Choices label="Quali parole deve trovare?" selected={targetSource}
+        <ExerciseChoices label="Quali parole deve trovare?" selected={targetSource}
           values={[["random", "A caso"], ["categories", "Categorie selezionate"], ["chosen", "Le scelgo io"], ["group", "Un gruppo di parole"]]}
           onSelect={value => { setTargetSource(value); if (value === "random") setStep(2); }} />
         {group && <>
@@ -161,10 +151,10 @@ export function RecognitionWizard({ exercise, library, editNotice, onClose, onSa
         {chosen && <FullTextItemPicker items={words} selectedIds={targetIds} onChange={setTargetIds} multiple presentation={presentation} placeholder="Cerca le parole da trovare…" />}
       </>}
       {step === 2 && <>
-        <Choices compact label="Numero di distrattori" selected={count} values={counts.filter(n => n <= maxCount).map(n => [n, String(n)] as const)} onSelect={n => {
+        <ExerciseChoices compact label="Numero di distrattori" selected={count} values={counts.filter(n => n <= maxCount).map(n => [n, String(n)] as const)} onSelect={n => {
           setCount(n); if (n === 4 && manual) setAlternativeSource("mixed");
         }} />
-        <Choices<AlternativeSource> label="Origine dei distrattori" selected={manual ? "manual" : source}
+        <ExerciseChoices<AlternativeSource> label="Origine dei distrattori" selected={manual ? "manual" : source}
           values={[["mixed", group ? "A caso tra le parole del gruppo" : "A caso tra le parole disponibili"], ["same-category", "Stessa categoria del bersaglio"],
             ...(canChooseManually && count <= 3 ? [["manual", "Li scelgo io"]] as const : [])]} onSelect={selectAlternative} />
         {manual && <>
@@ -181,7 +171,7 @@ export function RecognitionWizard({ exercise, library, editNotice, onClose, onSa
           <summary>Filtri facoltativi <small>{[chosen ? "Categorie e distrattori preferiti" : "", syllables === "all" ? "Sillabe" : `Sillabe: ${syllables}`].filter(Boolean).join(" · ")}</small></summary>
           <div>{chosen && <Categories options={categories} selected={alternativeCategories} onChange={setAlternativeCategories} />}
             {group && groupCategories.length > 0 && <Categories options={categories} selected={groupCategories} onChange={setGroupCategories} />}
-            <Choices<SyllableFilter> compact label="Numero di sillabe" selected={syllables} values={[["all","Tutte"],["2","2"],["3","3"],["2-3","2 o 3"],["4+","4 o più"]]} onSelect={setSyllables} />
+            <ExerciseChoices<SyllableFilter> compact label="Numero di sillabe" selected={syllables} values={[["all","Tutte"],["2","2"],["3","3"],["2-3","2 o 3"],["4+","4 o più"]]} onSelect={setSyllables} />
             {chosen && preferredPicker}
             {chosen && <p className="field-note">Con distrattori casuali, il gioco completa le alternative mancanti con parole compatibili.</p>}
           </div>

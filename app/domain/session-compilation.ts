@@ -3,12 +3,13 @@ import { createRandomRecognitionRounds, pickCategoryRoundIds, recognitionModeFor
 import { availableForWordCategories, wordCategoryNames } from "./word-category-content.ts";
 import { availableForRecognition, hasArtwork, type LibraryMediaItem } from "./library-availability.ts";
 import type { SyllableFilter } from "./syllabification.ts";
-import { createQuantityRounds, type QuantityObject, type QuantityObjectSet } from "./quantity-exercise.ts";
+import { fingerCards } from "./finger-counting.ts";
+import { drawNumberWithoutRepeats, createQuantityRounds, type QuantityObject, type QuantityObjectSet } from "./quantity-exercise.ts";
 import { createSentenceMatchingRounds, type PhraseStructure, type SentenceDifficulty, type SentenceOptionCount } from "./sentence-matching.ts";
 
 import { categoryImageError, snapshotCategorySymbols, type CategorySymbols } from "./category-images.ts";
 
-export type SessionActivity = "recognition" | "articles" | "word-categories" | "naming" | "number-quantity" | "sentence-matching" | "size-comparison";
+export type SessionActivity = "recognition" | "articles" | "word-categories" | "naming" | "number-quantity" | "sentence-matching" | "size-comparison" | "finger-counting";
 export type SessionExercise = {
   id: string;
   title: string;
@@ -144,6 +145,16 @@ export function compileSessionPlan<T extends SessionPlanLibraryItem>(exercises: 
         .map((item, index) => round(index, { quantityTarget: item.target, quantityObject: item.object }));
     }
 
+    if (kind === "finger-counting") {
+      const nextNumber = drawNumberWithoutRepeats(1, fingerCards.length, random);
+      const rounds = Math.max(1, Math.min(50, exercise.rounds ?? 6));
+      return Array.from({ length: rounds }, (_, index) => {
+        const promptId = fingerCards[nextNumber() - 1].id;
+        const otherIds = fingerCards.filter(card => card.id !== promptId).map(card => card.id);
+        const distractors = shuffled(otherIds, random).slice(0, exercise.distractorCount ?? 2);
+        return round(index, { promptId, optionIds: shuffled([promptId, ...distractors], random), presentation: "images" });
+      });
+    }
     if (kind === "size-comparison") {
       const candidates = sizeCandidates(library, exercise);
       if (!candidates.length) return [];

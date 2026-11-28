@@ -394,8 +394,8 @@ html[data-style="playful"] .sequence-choice-list > button:nth-child(5n + 5) > sp
 .recognition-progress :is(button, span) { display: grid; place-items: center; width: 100%; padding: 5px 0; font: inherit; font-size: .875rem; }
 .recognition-progress button { min-height: 44px; color: inherit; background: transparent; border: 0; cursor: pointer; text-decoration: underline; }
 .recognition-progress button:disabled { cursor: default; text-decoration: none; }
-.recognition-wizard .compact-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 5px; }
-.recognition-wizard .compact-choices button { min-width: 0; padding: 4px; }
+.recognition-choices .compact-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 5px; }
+.recognition-choices .compact-choices button { min-width: 0; min-height: 44px; padding: 4px; }
 @media (max-width: 600px) {
   .recognition-wizard .recognition-modes:not(.compact-choices) { grid-template-columns: 1fr; }
 }
