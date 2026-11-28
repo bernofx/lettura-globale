@@ -6,11 +6,9 @@
 
 **Target:** Cloudflare Workers + D1 + R2, distribuito automaticamente da GitHub
 
-## In approvazione
-
-- [Numeri con le dita](docs/adr/0030-numeri-con-le-dita.md). Pronte le cinque immagini. La proposta prevede turni, pronuncia iniziale e da uno a quattro distrattori configurabili.
-
 ## Completato
+
+- [x] Numeri con le dita. Associazione tra cifra e mano da 1 a 5 con turni, pronuncia e da uno a quattro distrattori configurabili. Vedi ADR 0030.
 
 - [x] Grande e Piccolo. Scelta fra due dimensioni della stessa immagine, con turni e fonte configurabili, avvio rapido, anteprima e storico. Vedi ADR 0029.
 

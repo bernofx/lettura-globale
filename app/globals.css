@@ -533,3 +533,33 @@ html select:not([multiple]):hover{border-color:#c9c3ee}
 
 /* Only the artwork changes scale; both answer cards keep the same touch target. */
 .sentence-answer-card[data-answer-id="size:small"] > .answer-art { transform: scale(.43); }
+
+.finger-counting-session .session-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) 2rem;
+  gap: 8px;
+  padding: 8px 0;
+}
+.finger-counting-session .finger-prompt { margin: 0 auto; min-height: 44px; padding: 4px 20px; }
+.finger-counting-session .finger-prompt strong { font-size: clamp(36px, 7vh, 68px); }
+.finger-counting-session .finger-grid {
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  align-self: center;
+  align-items: stretch;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0 auto;
+}
+.finger-counting-session .finger-grid .answer-card { min-height: 44px; padding: 4px; align-items: center; justify-content: center; }
+.finger-grid .answer-card img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.finger-counting-session .answer-feedback { margin: 0; align-self: center; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .finger-counting-session .finger-grid.options-2 { grid-template-columns: 1fr; }
+  .finger-counting-session .finger-grid:is(.options-3, .options-4, .options-5) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .finger-counting-session .finger-grid:not(.options-2) .answer-card { grid-column: span 2; }
+  .finger-counting-session .finger-grid:is(.options-3, .options-5) .answer-card:last-child { grid-column: 2 / span 2; }
+}

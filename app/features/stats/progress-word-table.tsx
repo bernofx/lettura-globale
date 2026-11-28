@@ -7,12 +7,12 @@ import { Artwork } from "../../shared/artwork";
 import { useStoredState } from "../../shared/hooks";
 import { type LibraryItem } from "../../shared/types";
 
-type Kind = Exclude<ProgressKind, "number-quantity" | "size-comparison">;
+type Kind = Exclude<ProgressKind, "number-quantity" | "size-comparison" | "finger-counting">;
 export type WordTableRow = TableRow<Kind>;
 type Saved = { filters: Omit<TableFilters<Kind>, "query">; sort: TableSort<Kind> };
 
 const statusOrder: WordProgressStatus[] = ["reinforce", "growing", "few", "secure"];
-const tableKinds = progressKindSeries.filter((item): item is { key: Kind; label: string; color: string } => item.key !== "number-quantity" && item.key !== "size-comparison");
+const tableKinds = progressKindSeries.filter((item): item is { key: Kind; label: string; color: string } => item.key !== "number-quantity" && item.key !== "size-comparison" && item.key !== "finger-counting");
 const sortKeys = new Set<string>(["priority", "word", "status", "helps", ...tableKinds.map((item) => item.key)]);
 
 const savedFallback: Saved = { filters: { statuses: [], category: "all", kind: "all" }, sort: defaultTableSort as TableSort<Kind> };

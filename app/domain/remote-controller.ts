@@ -29,11 +29,11 @@ export type RemoteCommandName = typeof remoteCommandNames[number];
 
 export function remoteExerciseControls(kind: string | undefined) {
   return {
-    shuffle: kind === "recognition" || kind === "sentence-matching" || kind === "word-categories",
+    shuffle: kind === "finger-counting" || kind === "recognition" || kind === "sentence-matching" || kind === "word-categories",
     judgement: kind === "naming" || kind === "number-quantity",
     helped: kind === "naming",
     retry: kind === "number-quantity",
-    speak: kind === "size-comparison" || kind === "recognition" || kind === "sentence-matching" || kind === "number-quantity",
+    speak: kind === "finger-counting" || kind === "size-comparison" || kind === "recognition" || kind === "sentence-matching" || kind === "number-quantity",
   };
 }
 

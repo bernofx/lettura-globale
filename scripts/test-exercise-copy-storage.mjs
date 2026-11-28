@@ -6,16 +6,20 @@ import { loadRelationalState, persistRelationalShadow, prepareRelationalChange, 
 
 export async function checkExerciseCopyMigration(database, migrate) {
   const accountId = "fixture-copies", now = Date.UTC(2026, 10, 27);
-  const kinds = ["recognition", "articles", "word-categories", "naming", "number-quantity", "sentence-matching", "size-comparison"];
+  const kinds = ["recognition", "articles", "word-categories", "naming", "number-quantity", "sentence-matching", "size-comparison", "finger-counting"];
   const originals = kinds.map(kind => ({ id: kind, kind, title: kind, optionIds: [], updatedAt: new Date(now).toISOString() }));
   Object.assign(originals[0], { recognitionMode: "random", promptId: "b", recognitionTargetIds: ["b", "a"] });
   Object.assign(originals[4], { quantityMin: 2, quantityMax: 5, quantityErrorless: true });
-  Object.assign(originals.at(-1), { recognitionItemIds: ["b"], rounds: 5 });
+  Object.assign(originals.at(-1), { rounds: 8, autoPronounce: false, distractorCount: 4 });
+  Object.assign(originals[6], { recognitionItemIds: ["b"], rounds: 5 });
   const sequence = { id: "sequence", title: "Prova", therapistId: "adult", exerciseIds: kinds };
   const state = {
     schemaVersion: 1, therapists: [{ id: "adult", email: "adult@example.test", role: "Terapista" }],
     children: [{ id: "fixture-child" }], library: ["a", "b"].map(id => ({ id, word: id, category: "Test" })),
-    exercises: originals, sequences: [sequence], attempts: [], helps: [],
+    exercises: originals, sequences: [sequence], helps: [],
+    attempts: [{ id: "hand-answer", sessionId: "old-session", sessionItemId: "hand-turn", exerciseId: "finger-counting",
+      childId: "fixture-child", therapistId: "adult", wordId: "fingers:3", answerId: "fingers:3",
+      optionIds: ["fingers:1", "fingers:3"], correct: true, firstAttempt: true, mode: "test", createdAt: new Date(now).toISOString() }],
     sessionHistory: [{
       id: "old-session", childId: "fixture-child", therapistId: "adult", title: "Prova", mode: "test",
       items: [{
@@ -26,6 +30,11 @@ export async function checkExerciseCopyMigration(database, migrate) {
         target: { itemId: "b", word: "Tocca il più piccolo · b", category: "Test" },
         options: ["Grande", "Piccolo"].map(word => ({ itemId: "b", word, category: "Test" })),
         responses: [{ answerId: "size:small", label: "Piccolo", correct: true, firstAttempt: true }],
+      }, {
+        id: "hand-turn", exerciseId: "finger-counting", kind: "finger-counting", exerciseTitle: "Numeri con le dita",
+        target: { word: "3", category: "Numeri" },
+        options: [{ word: "Un dito", category: "Numeri", image: "/images/fingers/v1/mano-1.webp" }, { word: "3 dita", category: "Numeri", image: "/images/fingers/v1/mano-3.webp" }],
+        responses: [{ answerId: "fingers:3", label: "3 dita", correct: true, firstAttempt: true }],
       }],
     }],
   };
@@ -37,6 +46,12 @@ export async function checkExerciseCopyMigration(database, migrate) {
   const sizeTurn = legacy.sessionHistory[0].items[1];
   assert.deepEqual([sizeTurn.kind, sizeTurn.target.word, sizeTurn.options.map(item => item.word), sizeTurn.responses[0].answerId],
     ["size-comparison", "Tocca il più piccolo · b", ["Grande", "Piccolo"], "size:small"]);
+  const fingers = legacy.exercises.find(item => item.id === "finger-counting");
+  assert.deepEqual([fingers.kind, fingers.rounds, fingers.distractorCount, fingers.autoPronounce], ["finger-counting", 8, 4, false]);
+  assert.deepEqual(legacy.attempts[0], state.attempts[0]);
+  const hand = legacy.sessionHistory[0].items[2];
+  assert.deepEqual([hand.kind, hand.target, hand.options, hand.responses[0].answerId],
+    ["finger-counting", state.sessionHistory[0].items[2].target, state.sessionHistory[0].items[2].options, "fingers:3"]);
   assert.equal(await hasExerciseCopyColumns(database), false);
   await migrate();
   assert.equal(await hasExerciseCopyColumns(database), true);

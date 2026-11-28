@@ -1,3 +1,4 @@
+import { fingerCard } from "./finger-counting.ts";
 import { sizeLabel } from "./size-comparison.ts";
 import { progressAttemptLookup, type ProgressHistory, type ProgressExercise } from "./progress-data.ts";
 
@@ -27,6 +28,7 @@ const kindLabels: Record<ProgressKind, string> = {
   "word-categories": "Parola nella categoria",
   naming: "Mix and vary",
   "number-quantity": "Numero quantità",
+  "finger-counting": "Numeri con le dita",
   "size-comparison": "Grande e Piccolo",
   "sentence-matching": "Abbina la frase",
 };
@@ -70,7 +72,7 @@ export function buildProgressCsv(attempts: ProgressCsvAttempt[], context: Progre
   const describe = progressAttemptLookup(context.exercises ?? [], context.histories ?? []);
   const entries = attempts.map((attempt) => {
     const { kind, wordId, target, title } = describe(attempt);
-    return { attempt, kind, wordId, title, word: wordId ? itemMap.get(wordId) ?? target?.word ?? wordId : "" };
+    return { attempt, kind, wordId, title, word: kind === "finger-counting" ? fingerCard(attempt.wordId)?.digit ?? target?.word ?? "" : wordId ? itemMap.get(wordId) ?? target?.word ?? wordId : "" };
   });
   const firstAttempts = entries.filter(({ attempt }) => attempt.firstAttempt && !attempt.quantityErrorless);
   const errorlessAttempts = attempts.filter((attempt) => attempt.firstAttempt && attempt.quantityErrorless);
@@ -102,7 +104,7 @@ export function buildProgressCsv(attempts: ProgressCsvAttempt[], context: Progre
 
   const detailHeader = ["data", "esercizio_id", "esercizio", "competenza", "parola", "risposta", "corretto", "primo_tentativo", "modalita", "apprendimento_senza_errori"];
   const detailRows = entries.map(({ attempt, kind, title, word }) => [
-    attempt.createdAt, attempt.exerciseId, title, kindLabels[kind], word, sizeLabel(attempt.answerId) ?? itemMap.get(attempt.answerId) ?? attempt.answerId, attempt.correct ? "Sì" : "No",
+    attempt.createdAt, attempt.exerciseId, title, kindLabels[kind], word, fingerCard(attempt.answerId)?.label ?? sizeLabel(attempt.answerId) ?? itemMap.get(attempt.answerId) ?? attempt.answerId, attempt.correct ? "Sì" : "No",
     attempt.firstAttempt ? "Sì" : "No", attempt.mode === "test" ? "Valutazione" : "Insegnamento", attempt.quantityErrorless ? "Sì" : "No",
   ]);
   const sections = [

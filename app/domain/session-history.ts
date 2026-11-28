@@ -1,9 +1,11 @@
+import type { SessionActivity } from "./session-compilation";
+import { fingerCard } from "./finger-counting.ts";
 import { sizeLabel, sizeInstruction, type SizeAnswer } from "./size-comparison.ts";
 import type { AttemptEvent, HelpEventRecord, SessionMode } from "./session-events";
 import { quantityAnswerLabel } from "./quantity-exercise.ts";
 
 export type HistoryImageSnapshot = {
-  itemId: string;
+  itemId?: string;
   word: string;
   category: string;
   emoji?: string;
@@ -24,7 +26,7 @@ export type SessionHistoryItem = {
   id: string;
   exerciseId: string;
   exerciseTitle: string;
-  kind: "recognition" | "articles" | "word-categories" | "naming" | "number-quantity" | "sentence-matching" | "size-comparison";
+  kind: SessionActivity;
   presentation?: "images" | "words";
   target?: HistoryImageSnapshot;
   options: HistoryImageSnapshot[];
@@ -110,6 +112,11 @@ export function buildSessionHistoryItems(
     const optionIds = first.optionIds?.length ? first.optionIds : exercise?.optionIds?.length ? exercise.optionIds : targetId ? [targetId] : [];
     const image = snapshotImage(targetId ? itemMap.get(targetId) : undefined);
     const sizeTarget = exercise?.kind === "size-comparison" ? exercise.sizeTarget : undefined;
+    const handTarget = exercise?.kind === "finger-counting" ? fingerCard(targetId) : undefined;
+    const handOptions = handTarget && optionIds.flatMap(id => {
+      const card = fingerCard(id);
+      return card ? [{ word: card.label, category: "Numeri", image: card.image }] : [];
+    });
     return {
       id,
       exerciseId: first.exerciseId,
@@ -117,11 +124,11 @@ export function buildSessionHistoryItems(
       kind: exercise?.kind ?? "recognition",
       presentation: exercise?.presentation,
       quantityErrorless: first.quantityErrorless || undefined,
-      target: sizeTarget && image ? { ...image, word: `${sizeInstruction(sizeTarget)} · ${image.word}` } : image,
-      options: sizeTarget && image ? optionIds.map(id => ({ ...image, word: sizeLabel(id) ?? id })) : optionIds.map((optionId) => snapshotImage(itemMap.get(optionId))).filter((item): item is HistoryImageSnapshot => Boolean(item)),
+      target: handTarget ? { word: handTarget.digit, category: "Numeri" } : sizeTarget && image ? { ...image, word: `${sizeInstruction(sizeTarget)} · ${image.word}` } : image,
+      options: handOptions ?? (sizeTarget && image ? optionIds.map(id => ({ ...image, word: sizeLabel(id) ?? id })) : optionIds.map((optionId) => snapshotImage(itemMap.get(optionId))).filter((item): item is HistoryImageSnapshot => Boolean(item))),
       responses: responses.map((attempt) => ({
         answerId: attempt.answerId,
-        label: sizeLabel(attempt.answerId) ?? itemMap.get(attempt.answerId)?.word ?? quantityAnswerLabel(attempt.answerId) ?? attempt.answerId,
+        label: fingerCard(attempt.answerId)?.label ?? sizeLabel(attempt.answerId) ?? itemMap.get(attempt.answerId)?.word ?? quantityAnswerLabel(attempt.answerId) ?? attempt.answerId,
         correct: attempt.correct,
         firstAttempt: attempt.firstAttempt,
         createdAt: attempt.createdAt,

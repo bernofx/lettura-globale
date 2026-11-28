@@ -22,6 +22,10 @@ export function exerciseSummary(exercise: Exercise, wordFor: (id: string) => str
   const kind = exercise.kind ?? "recognition";
   const rounds = exercise.rounds ?? 6;
   const display = exercise.presentation === "words" ? "solo parole" : "foto + parole";
+  if (kind === "finger-counting") {
+    const count = exercise.distractorCount ?? 2;
+    return `Numeri con le dita · ${turns(rounds)} · ${count} ${count === 1 ? "distrattore" : "distrattori"} · pronuncia ${exercise.autoPronounce === false ? "disattivata" : "attiva"}`;
+  }
   if (kind === "size-comparison") {
     const source = exercise.recognitionItemIds?.length ? names(exercise.recognitionItemIds, wordFor) || "immagini non disponibili"
       : exercise.recognitionCategories?.join(", ") || "tutte le immagini";

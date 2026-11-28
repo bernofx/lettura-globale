@@ -1,3 +1,4 @@
+import { fingerCard } from "./finger-counting.ts";
 import { sizeLabel } from "./size-comparison.ts";
 import type { SessionActivity, SessionExercise } from "./session-compilation";
 import type { AttemptEvent, HelpEventRecord, SessionMode } from "./session-events";
@@ -6,7 +7,7 @@ import { wordProgressStatus } from "./progress-status.ts";
 import type { TableRow, TableScore } from "./progress-table";
 import type { TrendRecord } from "./progress-trend";
 
-export type WordActivity = Exclude<SessionActivity, "number-quantity" | "size-comparison">;
+export type WordActivity = Exclude<SessionActivity, "number-quantity" | "size-comparison" | "finger-counting">;
 export type ProgressExercise = Pick<SessionExercise, "id" | "kind" | "promptId"> & { title?: string };
 type AttemptReference = Pick<AttemptEvent, "exerciseId" | "wordId" | "sessionId" | "sessionItemId" | "quantityErrorless"> & { id?: string; answerId?: string };
 export type ProgressHistory = Pick<SessionHistoryRecord, "id" | "items">;
@@ -21,9 +22,9 @@ export function progressAttemptLookup(exercises: readonly ProgressExercise[], hi
     const legacyArticle = attempt.exerciseId.startsWith("article-");
     const targetId = attempt.wordId || history?.target?.itemId || (legacyArticle ? attempt.exerciseId.slice(8) : exercise?.promptId);
     const quantity = targetId?.startsWith("quantity:") || attempt.quantityErrorless;
-    const kind: SessionActivity = sizeLabel(attempt.answerId ?? "") ? "size-comparison" : quantity ? "number-quantity" : history?.kind ?? exercise?.kind ?? (legacyArticle ? "articles" : "recognition");
-    const wordId = kind === "number-quantity" || kind === "size-comparison" ? undefined : targetId;
-    const target = history?.target?.itemId === wordId ? history?.target : undefined;
+    const kind: SessionActivity = fingerCard(attempt.answerId) || fingerCard(targetId) ? "finger-counting" : sizeLabel(attempt.answerId ?? "") ? "size-comparison" : quantity ? "number-quantity" : history?.kind ?? exercise?.kind ?? (legacyArticle ? "articles" : "recognition");
+    const wordId = kind === "number-quantity" || kind === "size-comparison" || kind === "finger-counting" ? undefined : targetId;
+    const target = kind === "finger-counting" || history?.target?.itemId === wordId ? history?.target : undefined;
     return { kind, wordId, target, title: history?.exerciseTitle ?? exercise?.title ?? attempt.exerciseId };
   };
 }
@@ -66,7 +67,7 @@ export function buildWordProgress({ attempts, helps, histories, exercises, libra
   for (const attempt of attempts) {
     if (!attempt.firstAttempt || attempt.mode !== mode || attempt.quantityErrorless) continue;
     const { kind, wordId, target } = describe(attempt);
-    if (!wordId || kind === "number-quantity" || kind === "size-comparison") continue;
+    if (!wordId || kind === "number-quantity" || kind === "size-comparison" || kind === "finger-counting") continue;
     const row = rowFor(wordId, target);
     const score = row.scores[kind];
     score.total += 1;

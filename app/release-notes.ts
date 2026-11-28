@@ -2,6 +2,7 @@
 export const RELEASE_NOTES = {
   title: "Configurazione degli esercizi",
   items: [
+    "Numeri con le dita: abbina una cifra da 1 a 5 alla mano corretta. Puoi scegliere i turni, la pronuncia e quante altre mani mostrare.",
     "Grande e Piccolo: tocca l’immagine più grande o più piccola. Puoi scegliere turni, categorie e singole immagini.",
     "Chi prova un esercizio condiviso, alla fine o toccando Chiudi, vede «Anteprima completata» e può ricominciare: l’anteprima non riparte più da sola.",
     "In Trova la parola puoi scegliere «Un gruppo di parole»: bersagli e distrattori ruotano solo tra le parole che indichi. Il riepilogo dell’occhio lo descrive.",
