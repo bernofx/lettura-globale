@@ -8,7 +8,7 @@
 
 ## Completato
 
-- [x] Numeri con le dita. Associazione tra cifra e mano da 1 a 5 con turni, pronuncia e da uno a quattro distrattori configurabili. Cifra centrata e carte quadrate nei tre temi, con selezione compatta dei distrattori. Vedi ADR 0030.
+- [x] Numeri con le dita. Associazione tra cifra e mano da 1 a 5 con turni, pronuncia e da uno a quattro distrattori configurabili. Cifra centrata e carte quadrate nei tre temi, con selezione compatta dei distrattori. Nel Giocoso i colori delle carte non alterano il palmo. Su desktop le cinque carte si dispongono vicino alla consegna. Vedi ADR 0030.
 
 - [x] Grande e Piccolo. Scelta fra due dimensioni della stessa immagine, con turni e fonte configurabili, avvio rapido, anteprima e storico. Vedi ADR 0029.
 

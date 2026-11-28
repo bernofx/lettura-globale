@@ -259,7 +259,11 @@ async function checkHandLayout(count) {
       for (const row of byRow.values()) {
         assert.ok(Math.abs((row[0].left + row.at(-1).right) / 2 - center(board)) < 2, context);
       }
-      assert.ok(Math.abs((cards[0].top + cards.at(-1).bottom) / 2 - (board.top + board.height / 2)) < 2, context);
+      if (width === 1280 && count === 5) {
+        assert.ok(cards[0].top >= board.top && cards[0].top - board.top <= 25, context);
+      } else {
+        assert.ok(Math.abs((cards[0].top + cards.at(-1).bottom) / 2 - (board.top + board.height / 2)) < 2, context);
+      }
     }
   }
 }
@@ -1574,6 +1578,19 @@ try {
   await evaluate("[...document.querySelectorAll('.exercise-row')].find(row => row.querySelector('h3').textContent === 'Numeri con le dita').querySelector('.exercise-actions button').click()");
   await wait("document.querySelectorAll('.finger-grid img').length === 5 && [...document.querySelectorAll('.finger-grid img')].every(i=>i.naturalWidth === 480)");
   await checkHandLayout(5);
+  // The last layout uses Giocoso. Compare the same hand on its pastel card and on white.
+  const cardSelector = ".finger-grid .answer-card:first-child";
+  const palm = await evaluate(`(() => {
+    const box = document.querySelector('${cardSelector} img').getBoundingClientRect();
+    return { x: Math.floor(box.left + box.width / 2) - 16, y: Math.floor(box.top + box.height / 2) - 16,
+      width: 32, height: 32, scale: 1 };
+  })()`);
+  const samplePalm = async () => (await send("Page.captureScreenshot", { format: "png", clip: palm })).data;
+  const pastelSample = await samplePalm();
+  await evaluate(`document.querySelector('${cardSelector}').style.backgroundColor = "white"`);
+  await wait(`getComputedStyle(document.querySelector('${cardSelector}')).backgroundColor === 'rgb(255, 255, 255)'`);
+  assert.ok(await samplePalm() === pastelSample, "Il colore della carta non deve alterare il palmo");
+  await evaluate(`document.querySelector('${cardSelector}').style.removeProperty("background-color")`);
   const gestures = await evaluate("[...document.querySelectorAll('.finger-grid button')].map(el => el.getAttribute('aria-label'))");
   assert.equal(new Set(gestures).size, 5);
   assert.ok(gestures.every(label => /pollice|mignolo|mano aperta/i.test(label)));
