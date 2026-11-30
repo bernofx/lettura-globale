@@ -1146,6 +1146,27 @@ try {
   await wait("document.querySelector('main').inert");
   await viewport(900, 600);
   await wait("!document.querySelector('main').inert && !document.querySelector('.sidebar.open')");
+  // With the bar at the top, scrolling moves a compact copy into the header. Just above the
+  // tablet range a long child name must stay clickable instead of falling under the bar.
+  await button("In alto");
+  await viewport(1041, 700);
+  await evaluate("document.querySelector('.child-pill strong').textContent = 'Mariagrazia Alessandrina Lu'");
+  await evaluate("scrollTo(0, document.documentElement.scrollHeight)");
+  await wait("document.documentElement.dataset.dockCompact === 'true'");
+  await wait("getComputedStyle(document.querySelector('.sidebar')).position === 'fixed'");
+  const compactHeader = await evaluate(`(() => {
+    const pill = document.querySelector('.child-pill').getBoundingClientRect();
+    const dock = document.querySelector('.sidebar').getBoundingClientRect();
+    const right = document.querySelector('.topbar-right').getBoundingClientRect();
+    const arrow = document.querySelector('.child-pill > svg').getBoundingClientRect();
+    const target = document.elementFromPoint(arrow.left + arrow.width / 2, arrow.top + arrow.height / 2);
+    return { pillRight: pill.right, dockLeft: dock.left, dockRight: dock.right, rightLeft: right.left, arrowInPill: Boolean(target?.closest('.child-pill')) };
+  })()`);
+  assert.ok(compactHeader.pillRight <= compactHeader.dockLeft, "the child selector ends before the compact bar");
+  assert.ok(compactHeader.dockRight <= compactHeader.rightLeft, "the compact bar ends before the header controls");
+  assert.ok(compactHeader.arrowInPill, "the profile arrow is not covered by the compact bar");
+  await evaluate("scrollTo(0, 0)");
+  await wait("document.documentElement.dataset.dockCompact === 'false'");
   await button("Laterale");
   await viewport(320, 800);
   const pickers = await evaluate(`[...document.querySelectorAll('.interface-style-grid button')].map(button => {

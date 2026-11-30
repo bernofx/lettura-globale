@@ -8,7 +8,7 @@
 
 ## Completato
 
-- [x] Barra di icone in alto: scorrendo diventa compatta ed entra al centro dell’intestazione, fissa e sempre cliccabile; nomi in un fumetto con mouse o tastiera; nell’intestazione compatta restano il pallino dello stato e, sotto 1040 px, l’avatar del bambino. Passaggio animato di 160 ms, assente con riduci movimento. Verificato con scorrimento reale a 761, 820, 1024 e 1280 px nei tre stili: nessuna sovrapposizione, nessuno scorrimento orizzontale, clic su un’icona dopo lo scorrimento.
+- [x] Barra di icone in alto: scorrendo diventa compatta ed entra al centro dell’intestazione, fissa e sempre cliccabile; nomi in un fumetto con mouse o tastiera; nell’intestazione compatta restano il pallino dello stato e, sotto 1040 px, l’avatar del bambino. Fino a 1040 px la barra compatta parte subito dopo l’avatar; oltre, il profilo del bambino si ferma prima della barra e il nome lungo termina con i puntini. Con un aggiornamento disponibile resta il pulsante «Aggiorna»; «Esci» ha il suo fumetto. Passaggio animato di 160 ms, assente con riduci movimento. Verificato con scorrimento reale a 761, 820, 1024 e 1280 px nei tre stili: nessuna sovrapposizione, nessuno scorrimento orizzontale, clic su un’icona dopo lo scorrimento.
 
 - [x] Barra di icone in vetro smerigliato: fondo semitrasparente con sfocatura e saturazione (anche `-webkit-` per Safari su iPad), riflesso interno e bordo chiaro; tinte proprie in Studio e Giocoso; fondo quasi opaco se il browser non supporta la sfocatura. Verificato a 1024 e 1280 px nei tre stili, in alto e in basso.
 

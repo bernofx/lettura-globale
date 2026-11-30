@@ -649,15 +649,22 @@ html select:not([multiple]):hover{border-color:#c9c3ee}
    cliccabili; il nome compare in un fumetto con mouse o tastiera e resta leggibile dai lettori di schermo.
    Esclusa dalle pagine con «Torna alla scelta del profilo» nell'intestazione, dove manca lo spazio. */
 @media (min-width: 761px) {
-  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) { --dock-tile: 40px; --dock-item: 46px; }
+  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) { --dock-tile: 40px; --dock-item: 46px; --dock-compact-half: 232px; }
   html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .sidebar { position: fixed; top: 13px; z-index: 21; padding: 3px 6px 2px; border-radius: 18px; }
   html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) :is(.nav-item, .logout-button) { padding: 2px 1px 7px; gap: 0; }
   html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) :is(.nav-item, .logout-button) svg { padding: 10px; }
   html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .nav-item > span { position: absolute; top: calc(100% + 6px); left: 50%; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .nav-item:is(:hover, :focus-visible) > span { width: auto; height: auto; max-width: none; overflow: visible; clip-path: none; transform: translateX(-50%); padding: 4px 8px; border-radius: 8px; background: #25233a; color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 6px 16px rgb(20 18 36 / .2); z-index: 2; }
-  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .logout-button::after { content: none; }
+  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .nav-item:is(:hover, :focus-visible) > span, html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .logout-button:is(:hover, :focus-visible)::after { width: auto; height: auto; max-width: none; overflow: visible; clip-path: none; transform: translateX(-50%); padding: 4px 8px; border-radius: 8px; background: #25233a; color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 6px 16px rgb(20 18 36 / .2); z-index: 2; }
+  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .logout-button::after { position: absolute; top: calc(100% + 6px); left: 50%; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .nav-item.active::after { bottom: 0; }
-  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .topbar .app-version, html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .topbar .cloud-indicator > span { display: none; }
+  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .topbar .app-version:not(.has-update):not(:has([role="alert"])), html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .topbar .cloud-indicator > span { display: none; }
+  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .topbar .app-version .app-update-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .topbar .app-version { flex-wrap: nowrap; max-width: 180px; }
+  /* Il profilo del bambino non deve mai passare sotto la barra: si ferma prima e il nome va a capo con i puntini. */
+  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .child-pill { min-width: 0; max-width: calc(50% - var(--dock-compact-half) - 12px); }
+  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .child-pill > span:not(.child-avatar) { min-width: 0; }
+  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .child-pill :is(small, strong) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .child-pill > :is(.child-avatar, svg) { flex: none; }
   html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .topbar .cloud-indicator { padding: 9px 12px; }
   @media (prefers-reduced-motion: no-preference) {
     html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .sidebar { animation: dock-into-header 160ms ease-out; }
@@ -666,6 +673,8 @@ html select:not([multiple]):hover{border-color:#c9c3ee}
 @media (min-width: 761px) and (max-width: 1040px) {
   /* Su tablet il profilo del bambino si riduce all'avatar per lasciare posto alla barra; resta il selettore. */
   html[data-nav="dock"][data-dock="top"][data-dock-compact="true"] .child-pill > :is(span:not(.child-avatar), svg) { display: none; }
+  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .child-pill { max-width: none; }
+  html[data-nav="dock"][data-dock="top"][data-dock-compact="true"]:not(:has(.topbar > .ghost-button)) .sidebar { left: calc(clamp(22px, 4vw, 58px) + 38px + 14px); transform: none; }
 }
 @keyframes dock-into-header { from { opacity: 0; translate: 0 -6px; } }
 @media (min-width: 761px) and (max-width: 1040px) {
