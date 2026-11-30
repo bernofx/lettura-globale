@@ -16,6 +16,8 @@ Su tablet e computer il menu principale è una colonna laterale; tra 761 e 1040 
 - Ogni voce è un riquadro arrotondato con l’icona e il nome sotto; la voce attiva ha il riquadro pieno e un puntino. «Esci» è separato a destra. Con un puntatore fine l’icona sotto il mouse raggiunge il 135% in 120 ms e quelle vicine un po’ meno; testo e area di clic restano fermi; al tocco c’è solo una leggera pressione. Con «riduci movimento» non c’è animazione.
 - La scelta è salvata nel `localStorage` del dispositivo (`lg-navigation-layout`), non nello snapshot cloud né in D1: lo stesso account può preferire il menu laterale sul tablet e la barra sul computer. Valori sconosciuti tornano a `{ mode: "sidebar", dockPosition: "top" }` (`hydrateNavigationLayout`). Nessuna migrazione e nessun nuovo `CHECK`.
 
+- L’ingrandimento al passaggio del mouse segue il puntatore in uso, non quello principale del dispositivo: `<html data-pointer="mouse|touch">` si aggiorna con `pointermove` e `pointerdown`. Un tablet con mouse ottiene l’effetto; al primo tocco si spegne, così nessuna icona resta ingrandita.
+
 ## Conseguenze
 
 - Il cambio è immediato e non tocca i dati dei bambini.
