@@ -402,7 +402,7 @@ html[data-style="playful"] .sequence-choice-list > button:nth-child(5n + 5) > sp
 
 /* Barra di icone (data-nav="dock", solo da 761px): varianti degli stili. */
 @media (min-width: 761px) {
-  html[data-style="studio"][data-nav="dock"] .sidebar { background: rgba(20, 27, 45, 0.94); border-color: #26304a; --dock-shadow-rgb: 8 12 24; }
+  html[data-style="studio"][data-nav="dock"] .sidebar { background: rgb(20 27 45 / 0.72); border-color: rgb(143 180 255 / 0.16); --dock-shadow-rgb: 8 12 24; }
   html[data-style="studio"][data-nav="dock"] .nav-item[data-area="profiles"] { margin-top: 0; }
   html[data-style="studio"][data-nav="dock"] :is(.nav-item, .nav-item:hover, .nav-item.active) { background: transparent; color: #c9d3e6; font-size: 12px; }
   html[data-style="studio"][data-nav="dock"] .nav-item.active { color: #ffffff; }
@@ -413,7 +413,11 @@ html[data-style="playful"] .sequence-choice-list > button:nth-child(5n + 5) > sp
   html[data-style="studio"][data-nav="dock"] .logout-button::after { color: #c9d3e6; }
 
   /* Giocoso: ogni area ha il suo colore, come le icone delle app; la voce attiva ha un bordo. */
-  html[data-style="playful"][data-nav="dock"] .sidebar { background: rgba(255, 248, 239, 0.94); }
+  html[data-style="playful"][data-nav="dock"] .sidebar { background: rgb(255 248 239 / 0.6); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    html[data-style="studio"][data-nav="dock"] .sidebar { background: rgb(20 27 45 / 0.96); }
+    html[data-style="playful"][data-nav="dock"] .sidebar { background: rgb(255 248 239 / 0.96); }
+  }
   html[data-style="playful"][data-nav="dock"] :is(.nav-item, .nav-item.active) { background: transparent; box-shadow: none; border-radius: 0; font-size: 12.5px; font-weight: 800; }
   html[data-style="playful"][data-nav="dock"] .nav-item svg { width: var(--dock-tile); height: var(--dock-tile); padding: 13px; border-radius: 30%; box-shadow: 0 3px 0 rgba(38, 34, 72, 0.14); }
   html[data-style="playful"][data-nav="dock"] .nav-item[data-area="profiles"] svg { background: #8a8797; color: #ffffff; }
