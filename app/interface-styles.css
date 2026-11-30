@@ -8,7 +8,7 @@
 .nav-section, .area-tiles, .attention-panel { display: none; }
 
 /* Interface style picker in Aspetto. */
-.interface-style-panel { margin-bottom: 22px; }
+.interface-style-panel, .navigation-layout-panel { margin-bottom: 22px; }
 .interface-style-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .interface-style-grid > button { position: relative; padding: 14px; border: 1px solid var(--line); border-radius: var(--panel-radius, 22px); background: #fff; color: var(--ink); text-align: left; display: grid; gap: 6px; cursor: pointer; font: inherit; }
 .interface-style-grid > button.selected { border: 2px solid var(--violet); background: var(--lavender); }
@@ -398,4 +398,24 @@ html[data-style="playful"] .sequence-choice-list > button:nth-child(5n + 5) > sp
 .recognition-choices .compact-choices button { min-width: 0; min-height: 44px; padding: 4px; }
 @media (max-width: 600px) {
   .recognition-wizard .recognition-modes:not(.compact-choices) { grid-template-columns: 1fr; }
+}
+
+/* Barra di icone (data-nav="dock", solo da 761px): varianti degli stili. */
+@media (min-width: 761px) {
+  html[data-style="studio"][data-nav="dock"] .sidebar { background: rgba(20, 27, 45, 0.94); border-color: #26304a; box-shadow: 0 14px 34px rgba(10, 14, 26, 0.28); }
+  html[data-style="studio"][data-nav="dock"] .nav-item[data-area="profiles"] { margin-top: 0; }
+  html[data-style="studio"][data-nav="dock"] :is(.nav-item, .nav-item:hover, .nav-item.active) { background: transparent; color: #c9d3e6; font-size: 12px; }
+  html[data-style="studio"][data-nav="dock"] .nav-item.active { color: #ffffff; }
+  html[data-style="studio"][data-nav="dock"] .nav-item svg { background: #23304a; color: #c9d3e6; box-shadow: inset 0 0 0 1px #33415f; }
+  html[data-style="studio"][data-nav="dock"] .nav-item.active svg { background: var(--violet); color: #ffffff; box-shadow: none; }
+  html[data-style="studio"][data-nav="dock"] .profile-card { background: transparent; border-color: #33415f; }
+  html[data-style="studio"][data-nav="dock"] .logout-button svg { color: #c9d3e6; box-shadow: inset 0 0 0 1px #33415f; }
+  html[data-style="studio"][data-nav="dock"] .logout-button::after { color: #c9d3e6; }
+
+  /* Giocoso: ogni area ha il suo colore, come le icone delle app; la voce attiva ha un bordo. */
+  html[data-style="playful"][data-nav="dock"] .sidebar { background: rgba(255, 248, 239, 0.94); }
+  html[data-style="playful"][data-nav="dock"] :is(.nav-item, .nav-item.active) { background: transparent; box-shadow: none; border-radius: 0; font-size: 12.5px; font-weight: 800; }
+  html[data-style="playful"][data-nav="dock"] .nav-item svg { width: var(--dock-tile); height: var(--dock-tile); padding: 13px; border-radius: 30%; box-shadow: 0 3px 0 rgba(38, 34, 72, 0.14); }
+  html[data-style="playful"][data-nav="dock"] .nav-item[data-area="profiles"] svg { background: #8a8797; color: #ffffff; }
+  html[data-style="playful"][data-nav="dock"] .nav-item.active svg { box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px var(--ink); }
 }

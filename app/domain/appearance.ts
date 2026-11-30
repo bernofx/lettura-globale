@@ -52,3 +52,18 @@ export function isInterfaceStyle(value: unknown): value is InterfaceStyle {
 export function hydrateInterfaceStyle(value: unknown): InterfaceStyle {
   return isInterfaceStyle(value) ? value : defaultInterfaceStyle;
 }
+
+/**
+ * Main menu layout on wide screens (tablet and computer). Kept per device: the same
+ * account may prefer the side menu on a tablet and the icon bar on a computer.
+ */
+export type NavigationLayout = { mode: "sidebar" | "dock"; dockPosition: "top" | "bottom" };
+export const defaultNavigationLayout: NavigationLayout = { mode: "sidebar", dockPosition: "top" };
+
+export function hydrateNavigationLayout(value: unknown): NavigationLayout {
+  const candidate = value && typeof value === "object" ? value as Partial<NavigationLayout> : {};
+  return {
+    mode: candidate.mode === "dock" ? "dock" : "sidebar",
+    dockPosition: candidate.dockPosition === "bottom" ? "bottom" : "top",
+  };
+}

@@ -586,3 +586,58 @@ html select:not([multiple]):hover{border-color:#c9c3ee}
   .finger-grid:is(.hands-3, .hands-4) { --columns: 2; --rows: 2; }
   .finger-grid.hands-5 { --columns: 2; --rows: 3; }
 }
+
+/* Menu come barra di icone (tablet e computer), scelto in Aspetto e salvato sul dispositivo.
+   Il markup è lo stesso del menu laterale: qui cambia solo la disposizione. */
+@media (min-width: 761px) {
+  html[data-nav="dock"] { --dock-tile: 52px; --dock-item: 74px; --dock-space: 112px; }
+  html[data-nav="dock"] .app-shell { position: relative; }
+  html[data-nav="dock"] .main-content { margin-left: 0; }
+  html[data-nav="dock"] .menu-button, html[data-nav="dock"] .sidebar-backdrop, html[data-nav="dock"] .sidebar > .brand,
+  html[data-nav="dock"] .sidebar-note, html[data-nav="dock"] .nav-section, html[data-nav="dock"] .profile-card > button:first-child { display: none !important; }
+  html[data-nav="dock"] .sidebar { position: absolute; inset: calc(76px + 12px) auto auto 50%; transform: translateX(-50%); transition: none; visibility: visible;
+    width: max-content; max-width: calc(100% - 24px); height: auto; padding: 8px 10px 6px; flex-direction: row; align-items: flex-start; gap: 2px;
+    border: 1px solid var(--line); border-radius: 26px; background: rgba(255, 255, 255, .88); backdrop-filter: blur(14px); box-shadow: 0 12px 32px rgba(38, 34, 72, .1); z-index: 19; }
+  html[data-nav="dock"][data-dock="top"] .main-content > .topbar { margin-bottom: var(--dock-space); }
+  html[data-nav="dock"][data-dock="bottom"] .sidebar { position: fixed; inset: auto auto 14px 50%; }
+  html[data-nav="dock"][data-dock="bottom"] .main-content { padding-bottom: var(--dock-space); }
+  html[data-nav="dock"][data-dock="bottom"] .toast { bottom: calc(var(--dock-space) + 8px); }
+  html[data-nav="dock"] .sidebar nav { display: flex; gap: 2px; min-height: 0; overflow: visible; }
+  html[data-nav="dock"] .nav-item, html[data-nav="dock"] .logout-button { position: relative; width: auto; min-width: var(--dock-item); min-height: 0; height: auto; margin: 0; padding: 2px 3px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+    color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.15; text-align: center; transform-origin: 50% 0; }
+  html[data-nav="dock"] .nav-item:hover, html[data-nav="dock"] .nav-item.active { background: transparent; box-shadow: none; }
+  html[data-nav="dock"] .nav-item > span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html[data-nav="dock"] .nav-item svg, html[data-nav="dock"] .logout-button svg { width: var(--dock-tile); height: var(--dock-tile); padding: 14px; box-sizing: border-box; flex: none;
+    border-radius: 27%; background: var(--lavender); color: var(--violet); box-shadow: 0 1px 2px rgba(38, 34, 72, .08), inset 0 0 0 1px rgba(38, 34, 72, .05); }
+  html[data-nav="dock"] .nav-item.active svg { background: var(--violet); color: #fff; box-shadow: 0 6px 14px color-mix(in srgb, var(--violet) 35%, transparent); }
+  html[data-nav="dock"] .nav-item.active > span { font-weight: 800; }
+  html[data-nav="dock"] .nav-item.active::after { content: ""; position: absolute; bottom: 2px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; }
+  /* Esci: separato dalle aree come l'ultimo elemento del Dock. */
+  html[data-nav="dock"] .profile-card { min-height: 0; margin: 0 0 0 4px; padding: 0 0 0 6px; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; align-self: stretch; }
+  html[data-nav="dock"] .logout-button svg { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+  html[data-nav="dock"] .logout-button::after { content: "Esci"; color: var(--muted); }
+  html[data-nav="dock"] .nav-item:focus-visible, html[data-nav="dock"] .logout-button:focus-visible { outline: none; }
+  html[data-nav="dock"] .nav-item:focus-visible svg, html[data-nav="dock"] .logout-button:focus-visible svg { outline: 3px solid color-mix(in srgb, var(--violet) 45%, transparent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-nav="dock"] .nav-item, html[data-nav="dock"] .logout-button { transition: transform .22s cubic-bezier(.2, .8, .3, 1.25), margin .22s ease; }
+  }
+  /* Ingrandimento come il Dock: l'icona sotto il mouse cresce e le vicine un po' meno. Solo con un puntatore vero. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    html[data-nav="dock"] :is(.nav-item, .logout-button):hover { transform: translateY(3px) scale(1.24); margin-inline: 9px; z-index: 1; }
+    html[data-nav="dock"] .nav-item:hover + .nav-item, html[data-nav="dock"] .nav-item:has(+ .nav-item:hover) { transform: translateY(1px) scale(1.1); }
+    html[data-nav="dock"][data-dock="bottom"] :is(.nav-item, .logout-button) { transform-origin: 50% 100%; }
+    html[data-nav="dock"][data-dock="bottom"] :is(.nav-item, .logout-button):hover { transform: translateY(-8px) scale(1.24); }
+    html[data-nav="dock"][data-dock="bottom"] .nav-item:hover + .nav-item, html[data-nav="dock"][data-dock="bottom"] .nav-item:has(+ .nav-item:hover) { transform: translateY(-3px) scale(1.1); }
+  }
+  @media (hover: none), (pointer: coarse) {
+    html[data-nav="dock"] :is(.nav-item, .logout-button):active svg { transform: scale(.92); }
+  }
+}
+@media (min-width: 761px) and (max-width: 1040px) {
+  html[data-nav="dock"] { --dock-tile: 48px; --dock-item: 70px; --dock-space: 106px; }
+}
+.navigation-layout-panel .recognition-choices + .recognition-choices { margin-top: 14px; }
+.navigation-layout-panel .recognition-choices legend { margin-bottom: 8px; }
+.navigation-layout-panel .compact-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 460px; margin: 0; }
+.navigation-layout-panel .compact-choices button { min-height: 46px; padding: 0 14px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; }
