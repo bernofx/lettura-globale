@@ -199,6 +199,17 @@ function HomePageContent() {
   }, [appearance, interfaceStyle, navigationLayout]);
 
   useEffect(() => {
+    if (!menuOpen) return;
+    const permanentMenu = window.matchMedia(navigationLayout.mode === "dock" ? "(min-width: 761px)" : "(min-width: 1041px)");
+    const closeDrawerIfPermanent = () => {
+      if (permanentMenu.matches) setMenuOpen(false);
+    };
+    closeDrawerIfPermanent();
+    permanentMenu.addEventListener("change", closeDrawerIfPermanent);
+    return () => permanentMenu.removeEventListener("change", closeDrawerIfPermanent);
+  }, [menuOpen, navigationLayout.mode]);
+
+  useEffect(() => {
     // Capture the intent before login, history cleanup or a service-worker update can remove it.
     const controllerLaunch = resolveControllerLaunch(window.location.search, sessionStorage);
     controllerActiveRef.current = Boolean(controllerLaunch);

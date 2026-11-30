@@ -600,12 +600,12 @@ html select:not([multiple]):hover{border-color:#c9c3ee}
     border: 1px solid var(--line); border-radius: 26px; background: rgba(255, 255, 255, .88); backdrop-filter: blur(14px); box-shadow: 0 12px 32px rgba(38, 34, 72, .1); z-index: 19; }
   html[data-nav="dock"][data-dock="top"] .main-content > .topbar { margin-bottom: var(--dock-space); }
   html[data-nav="dock"][data-dock="bottom"] .sidebar { position: fixed; inset: auto auto 14px 50%; }
-  html[data-nav="dock"][data-dock="bottom"] .main-content { padding-bottom: var(--dock-space); }
-  html[data-nav="dock"][data-dock="bottom"] .toast { bottom: calc(var(--dock-space) + 8px); }
+  html[data-nav="dock"][data-dock="bottom"] body:not(.lg-session-active) .main-content { padding-bottom: var(--dock-space); }
+  html[data-nav="dock"][data-dock="bottom"] .toast:not(.toast-in-session) { bottom: calc(var(--dock-space) + 8px); }
   html[data-nav="dock"] .sidebar nav { display: flex; gap: 2px; min-height: 0; overflow: visible; }
   html[data-nav="dock"] .nav-item, html[data-nav="dock"] .logout-button { position: relative; width: auto; min-width: var(--dock-item); min-height: 0; height: auto; margin: 0; padding: 2px 3px 10px;
     display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; border: 0; border-radius: 0; background: transparent; box-shadow: none;
-    color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.15; text-align: center; transform-origin: 50% 0; }
+    color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.15; text-align: center; }
   html[data-nav="dock"] .nav-item:hover, html[data-nav="dock"] .nav-item.active { background: transparent; box-shadow: none; }
   html[data-nav="dock"] .nav-item > span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   html[data-nav="dock"] .nav-item svg, html[data-nav="dock"] .logout-button svg { width: var(--dock-tile); height: var(--dock-tile); padding: 14px; box-sizing: border-box; flex: none;
@@ -617,20 +617,23 @@ html select:not([multiple]):hover{border-color:#c9c3ee}
   html[data-nav="dock"] .profile-card { min-height: 0; margin: 0 0 0 4px; padding: 0 0 0 6px; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; align-self: stretch; }
   html[data-nav="dock"] .logout-button svg { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
   html[data-nav="dock"] .logout-button::after { content: "Esci"; color: var(--muted); }
-  html[data-nav="dock"] .nav-item:focus-visible, html[data-nav="dock"] .logout-button:focus-visible { outline: none; }
-  html[data-nav="dock"] .nav-item:focus-visible svg, html[data-nav="dock"] .logout-button:focus-visible svg { outline: 3px solid color-mix(in srgb, var(--violet) 45%, transparent); outline-offset: 2px; }
-  @media (prefers-reduced-motion: no-preference) {
-    html[data-nav="dock"] .nav-item, html[data-nav="dock"] .logout-button { transition: transform .22s cubic-bezier(.2, .8, .3, 1.25), margin .22s ease; }
+  html[data-nav="dock"] :is(.nav-item, .logout-button):focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: -2px;
+    border-radius: 12px;
   }
-  /* Ingrandimento come il Dock: l'icona sotto il mouse cresce e le vicine un po' meno. Solo con un puntatore vero. */
+  /* Animate the artwork only. The label and pointer target stay in place. */
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    html[data-nav="dock"] :is(.nav-item, .logout-button):hover { transform: translateY(3px) scale(1.24); margin-inline: 9px; z-index: 1; }
-    html[data-nav="dock"] .nav-item:hover + .nav-item, html[data-nav="dock"] .nav-item:has(+ .nav-item:hover) { transform: translateY(1px) scale(1.1); }
-    html[data-nav="dock"][data-dock="bottom"] :is(.nav-item, .logout-button) { transform-origin: 50% 100%; }
-    html[data-nav="dock"][data-dock="bottom"] :is(.nav-item, .logout-button):hover { transform: translateY(-8px) scale(1.24); }
-    html[data-nav="dock"][data-dock="bottom"] .nav-item:hover + .nav-item, html[data-nav="dock"][data-dock="bottom"] .nav-item:has(+ .nav-item:hover) { transform: translateY(-3px) scale(1.1); }
+    html[data-nav="dock"] :is(.nav-item, .logout-button) > svg {
+      pointer-events: none;
+      transform-origin: center bottom;
+      transition: transform 120ms ease-out;
+    }
+    html[data-nav="dock"] :is(.nav-item, .logout-button):hover > svg { transform: scale(1.18); }
+    html[data-nav="dock"] .nav-item:hover + .nav-item > svg,
+    html[data-nav="dock"] .nav-item:has(+ .nav-item:hover) > svg { transform: scale(1.07); }
   }
-  @media (hover: none), (pointer: coarse) {
+  @media (prefers-reduced-motion: no-preference) and (hover: none), (prefers-reduced-motion: no-preference) and (pointer: coarse) {
     html[data-nav="dock"] :is(.nav-item, .logout-button):active svg { transform: scale(.92); }
   }
 }

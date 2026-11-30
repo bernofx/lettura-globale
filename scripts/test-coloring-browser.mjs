@@ -1138,6 +1138,15 @@ try {
         ["home", "session", "exercises", "stats", "library", "caa", "games", "profiles"]);
     }
   }
+  // Rotating with the drawer open must release the underlying page.
+  await button("Barra di icone");
+  await button("In basso");
+  await viewport(600, 800);
+  await button("Apri menu");
+  await wait("document.querySelector('main').inert");
+  await viewport(900, 600);
+  await wait("!document.querySelector('main').inert && !document.querySelector('.sidebar.open')");
+  await button("Laterale");
   await viewport(320, 800);
   const pickers = await evaluate(`[...document.querySelectorAll('.interface-style-grid button')].map(button => {
     const { top, left, right, height } = button.getBoundingClientRect();
@@ -1577,6 +1586,14 @@ try {
   await wait("[...document.querySelectorAll('.exercise-row h3')].some(el => el.textContent === 'Numeri con le dita')");
   await evaluate("[...document.querySelectorAll('.exercise-row')].find(row => row.querySelector('h3').textContent === 'Numeri con le dita').querySelector('.exercise-actions button').click()");
   await wait("document.querySelectorAll('.finger-grid img').length === 5 && [...document.querySelectorAll('.finger-grid img')].every(i=>i.naturalWidth === 480)");
+  // A protected Back in a trial shows the same toast as an adult help.
+  await viewport(1280, 800);
+  await evaluate("document.documentElement.dataset.nav = 'dock'; document.documentElement.dataset.dock = 'bottom'");
+  await evaluate("history.back()");
+  await wait("document.querySelector('.toast-in-session')");
+  assert.ok(await evaluate("document.querySelector('.toast-in-session').getBoundingClientRect().height < 90"));
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.sidebar')).display"), "none");
+  await evaluate("document.documentElement.dataset.nav = 'sidebar'; document.documentElement.dataset.dock = 'top'");
   await checkHandLayout(5);
   // The last layout uses Giocoso. Compare the same hand on its pastel card and on white.
   const cardSelector = ".finger-grid .answer-card:first-child";
