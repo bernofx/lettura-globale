@@ -36,8 +36,35 @@ const studioNavigation = [
   { heading: null, items: ["profiles"] },
 ] as const satisfies ReadonlyArray<{ heading: string | null; items: readonly View[] }>;
 
-export function Sidebar({ view, onNavigate, open, onClose, therapist, onLogout, backendStatus, interfaceStyle }: { view: View; onNavigate: (view: View) => void; open: boolean; onClose: () => void; therapist: Therapist; onLogout: () => void; backendStatus: BackendStatus; interfaceStyle: InterfaceStyle }) {
+/**
+ * With the icon bar at the top, scrolling past it moves a compact copy into the header
+ * (`data-dock-compact` on `<html>`). Hysteresis avoids flicker around the threshold.
+ */
+function useCompactDockOnScroll(enabled: boolean) {
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!enabled) { delete root.dataset.dockCompact; return; }
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const compact = root.dataset.dockCompact === "true";
+      const next = compact ? window.scrollY > 24 : window.scrollY > 56;
+      if (next !== compact) root.dataset.dockCompact = String(next);
+    };
+    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+      delete root.dataset.dockCompact;
+    };
+  }, [enabled]);
+}
+
+export function Sidebar({ view, onNavigate, open, onClose, therapist, onLogout, backendStatus, interfaceStyle, compactOnScroll = false }: { view: View; onNavigate: (view: View) => void; open: boolean; onClose: () => void; therapist: Therapist; onLogout: () => void; backendStatus: BackendStatus; interfaceStyle: InterfaceStyle; compactOnScroll?: boolean }) {
   const sidebar = useRef<HTMLElement>(null);
+  useCompactDockOnScroll(compactOnScroll);
   useEffect(() => {
     if (!open) return;
     const opener = document.querySelector<HTMLButtonElement>(".topbar .menu-button");
