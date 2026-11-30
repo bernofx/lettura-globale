@@ -1167,6 +1167,12 @@ try {
   assert.ok(compactHeader.arrowInPill, "the profile arrow is not covered by the compact bar");
   await evaluate("scrollTo(0, 0)");
   await wait("document.documentElement.dataset.dockCompact === 'false'");
+  // Hover effects follow the pointer in use, not the primary one: a tablet with a mouse gets them,
+  // and the next touch turns them off so no icon stays magnified.
+  await evaluate("window.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse' }))");
+  await wait("document.documentElement.dataset.pointer === 'mouse'");
+  await evaluate("window.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }))");
+  await wait("document.documentElement.dataset.pointer === 'touch'");
   await button("Laterale");
   await viewport(320, 800);
   const pickers = await evaluate(`[...document.querySelectorAll('.interface-style-grid button')].map(button => {

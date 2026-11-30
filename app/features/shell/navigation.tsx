@@ -62,9 +62,31 @@ function useCompactDockOnScroll(enabled: boolean) {
   }, [enabled]);
 }
 
+/**
+ * Marks `<html data-pointer="mouse|touch">` with the pointer in use right now. Media queries only
+ * describe the primary pointer, so a tablet with a mouse would otherwise never get hover effects.
+ */
+function usePointerKind() {
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!root.dataset.pointer) root.dataset.pointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches ? "mouse" : "touch";
+    const onPointer = (event: PointerEvent) => {
+      const kind = event.pointerType === "mouse" ? "mouse" : event.pointerType === "touch" ? "touch" : null;
+      if (kind && root.dataset.pointer !== kind) root.dataset.pointer = kind;
+    };
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("pointerdown", onPointer, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("pointerdown", onPointer);
+    };
+  }, []);
+}
+
 export function Sidebar({ view, onNavigate, open, onClose, therapist, onLogout, backendStatus, interfaceStyle, compactOnScroll = false }: { view: View; onNavigate: (view: View) => void; open: boolean; onClose: () => void; therapist: Therapist; onLogout: () => void; backendStatus: BackendStatus; interfaceStyle: InterfaceStyle; compactOnScroll?: boolean }) {
   const sidebar = useRef<HTMLElement>(null);
   useCompactDockOnScroll(compactOnScroll);
+  usePointerKind();
   useEffect(() => {
     if (!open) return;
     const opener = document.querySelector<HTMLButtonElement>(".topbar .menu-button");

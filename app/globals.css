@@ -631,18 +631,18 @@ html select:not([multiple]):hover{border-color:#c9c3ee}
     border-radius: 12px;
   }
   /* Animate the artwork only. The label and pointer target stay in place. */
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    html[data-nav="dock"] :is(.nav-item, .logout-button) > svg {
+  /* data-pointer reflects the pointer in use right now (see usePointerKind), not the device's primary one:
+     a tablet with a mouse gets the hover effect, and the first touch turns it off again. */
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-pointer="mouse"][data-nav="dock"] :is(.nav-item, .logout-button) > svg {
       pointer-events: none;
       transform-origin: center bottom;
       transition: transform 120ms ease-out;
     }
-    html[data-nav="dock"] :is(.nav-item, .logout-button):hover > svg { transform: scale(1.35); }
-    html[data-nav="dock"] .nav-item:hover + .nav-item > svg,
-    html[data-nav="dock"] .nav-item:has(+ .nav-item:hover) > svg { transform: scale(1.10); }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: none), (prefers-reduced-motion: no-preference) and (pointer: coarse) {
-    html[data-nav="dock"] :is(.nav-item, .logout-button):active svg { transform: scale(.92); }
+    html[data-pointer="mouse"][data-nav="dock"] :is(.nav-item, .logout-button):hover > svg { transform: scale(1.35); }
+    html[data-pointer="mouse"][data-nav="dock"] .nav-item:hover + .nav-item > svg,
+    html[data-pointer="mouse"][data-nav="dock"] .nav-item:has(+ .nav-item:hover) > svg { transform: scale(1.10); }
+    html:not([data-pointer="mouse"])[data-nav="dock"] :is(.nav-item, .logout-button):active svg { transform: scale(.92); }
   }
 }
 /* Barra in alto: scorrendo, una versione compatta entra nell'intestazione (data-dock-compact). Le voci restano
