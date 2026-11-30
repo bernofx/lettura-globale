@@ -402,7 +402,7 @@ html[data-style="playful"] .sequence-choice-list > button:nth-child(5n + 5) > sp
 
 /* Barra di icone (data-nav="dock", solo da 761px): varianti degli stili. */
 @media (min-width: 761px) {
-  html[data-style="studio"][data-nav="dock"] .sidebar { background: rgba(20, 27, 45, 0.94); border-color: #26304a; box-shadow: 0 14px 34px rgba(10, 14, 26, 0.28); }
+  html[data-style="studio"][data-nav="dock"] .sidebar { background: rgba(20, 27, 45, 0.94); border-color: #26304a; --dock-shadow-rgb: 8 12 24; }
   html[data-style="studio"][data-nav="dock"] .nav-item[data-area="profiles"] { margin-top: 0; }
   html[data-style="studio"][data-nav="dock"] :is(.nav-item, .nav-item:hover, .nav-item.active) { background: transparent; color: #c9d3e6; font-size: 12px; }
   html[data-style="studio"][data-nav="dock"] .nav-item.active { color: #ffffff; }
