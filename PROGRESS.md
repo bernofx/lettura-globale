@@ -8,7 +8,7 @@
 
 ## Completato
 
-- [x] Barra di icone. Il passaggio del mouse anima solo le icone in 120 ms. Focus da tastiera visibile, menu richiuso alla rotazione del tablet e notifica degli aiuti compatta anche con la barra in basso.
+- [x] Barra di icone. La barra ha un’ombra morbida verso il contenuto. Al passaggio del mouse l’icona raggiunge il 135% in 120 ms. Focus da tastiera visibile, menu richiuso alla rotazione del tablet e notifica degli aiuti compatta anche con la barra in basso.
 
 - [x] Menu a barra di icone (ADR 0031). In Aspetto si sceglie menu Laterale o Barra di icone, in alto (predefinito) o in basso, salvato per dispositivo. Da 761 px: riquadri arrotondati con nome, voce attiva piena con puntino, Esci separato, ingrandimento tipo Dock al passaggio del mouse (non con riduci movimento né al tocco). Telefono e sessione invariati. Verificato a 820, 1024 e 1280 px nei tre stili, in alto e in basso, senza scorrimento orizzontale.
 

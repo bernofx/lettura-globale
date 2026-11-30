@@ -597,9 +597,12 @@ html select:not([multiple]):hover{border-color:#c9c3ee}
   html[data-nav="dock"] .sidebar-note, html[data-nav="dock"] .nav-section, html[data-nav="dock"] .profile-card > button:first-child { display: none !important; }
   html[data-nav="dock"] .sidebar { position: absolute; inset: calc(76px + 12px) auto auto 50%; transform: translateX(-50%); transition: none; visibility: visible;
     width: max-content; max-width: calc(100% - 24px); height: auto; padding: 8px 10px 6px; flex-direction: row; align-items: flex-start; gap: 2px;
-    border: 1px solid var(--line); border-radius: 26px; background: rgba(255, 255, 255, .88); backdrop-filter: blur(14px); box-shadow: 0 12px 32px rgba(38, 34, 72, .1); z-index: 19; }
+    border: 1px solid var(--line); border-radius: 26px; background: rgba(255, 255, 255, .88); backdrop-filter: blur(14px); --dock-shadow-rgb: 38 34 72;
+    --dock-shadow-offset: 10px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 2px 6px rgb(var(--dock-shadow-rgb) / .12), 0 var(--dock-shadow-offset) 28px -4px rgb(var(--dock-shadow-rgb) / .22);
+    z-index: 19; }
   html[data-nav="dock"][data-dock="top"] .main-content > .topbar { margin-bottom: var(--dock-space); }
-  html[data-nav="dock"][data-dock="bottom"] .sidebar { position: fixed; inset: auto auto 14px 50%; }
+  html[data-nav="dock"][data-dock="bottom"] .sidebar { --dock-shadow-offset: -10px; position: fixed; inset: auto auto 14px 50%; }
   html[data-nav="dock"][data-dock="bottom"] body:not(.lg-session-active) .main-content { padding-bottom: var(--dock-space); }
   html[data-nav="dock"][data-dock="bottom"] .toast:not(.toast-in-session) { bottom: calc(var(--dock-space) + 8px); }
   html[data-nav="dock"] .sidebar nav { display: flex; gap: 2px; min-height: 0; overflow: visible; }
@@ -629,9 +632,9 @@ html select:not([multiple]):hover{border-color:#c9c3ee}
       transform-origin: center bottom;
       transition: transform 120ms ease-out;
     }
-    html[data-nav="dock"] :is(.nav-item, .logout-button):hover > svg { transform: scale(1.18); }
+    html[data-nav="dock"] :is(.nav-item, .logout-button):hover > svg { transform: scale(1.35); }
     html[data-nav="dock"] .nav-item:hover + .nav-item > svg,
-    html[data-nav="dock"] .nav-item:has(+ .nav-item:hover) > svg { transform: scale(1.07); }
+    html[data-nav="dock"] .nav-item:has(+ .nav-item:hover) > svg { transform: scale(1.10); }
   }
   @media (prefers-reduced-motion: no-preference) and (hover: none), (prefers-reduced-motion: no-preference) and (pointer: coarse) {
     html[data-nav="dock"] :is(.nav-item, .logout-button):active svg { transform: scale(.92); }
