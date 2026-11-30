@@ -1,12 +1,14 @@
 # PROGRESS — Lettura Globale
 
-**Aggiornato:** 28 novembre 2026
+**Aggiornato:** 30 novembre 2026
 
 **Fase:** prototipo cloud funzionale pubblico
 
 **Target:** Cloudflare Workers + D1 + R2, distribuito automaticamente da GitHub
 
 ## Completato
+
+- [x] Menu a barra di icone (ADR 0031). In Aspetto si sceglie menu Laterale o Barra di icone, in alto (predefinito) o in basso, salvato per dispositivo. Da 761 px: riquadri arrotondati con nome, voce attiva piena con puntino, Esci separato, ingrandimento tipo Dock al passaggio del mouse (non con riduci movimento né al tocco). Telefono e sessione invariati. Verificato a 820, 1024 e 1280 px nei tre stili, in alto e in basso, senza scorrimento orizzontale.
 
 - [x] Numeri con le dita. Associazione tra cifra e mano da 1 a 5 con turni, pronuncia e da uno a quattro distrattori configurabili. Cifra centrata e carte quadrate nei tre temi, con selezione compatta dei distrattori. Nel Giocoso i colori delle carte non alterano il palmo. Su desktop le cinque carte si dispongono vicino alla consegna. Vedi ADR 0030.
 

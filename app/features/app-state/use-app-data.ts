@@ -6,7 +6,7 @@ import { fetchWithTimeout } from "../../shared/cloud-client";
 import { remapProgramExercises } from "../../domain/exercise-library-references";
 import { deduplicateLibraryPlaceholders } from "../../domain/library-deduplication";
 import { type SessionHistoryRecord } from "../../domain/session-history";
-import { type AppearanceSettings, defaultAppearance, hydrateAppearance, defaultInterfaceStyle, hydrateInterfaceStyle, type InterfaceStyle } from "../../domain/appearance";
+import { type AppearanceSettings, defaultAppearance, hydrateAppearance, defaultInterfaceStyle, hydrateInterfaceStyle, type InterfaceStyle, defaultNavigationLayout, hydrateNavigationLayout, type NavigationLayout } from "../../domain/appearance";
 import { defaultSoundPreferences, hydrateSoundPreferences, type SoundPreferences } from "../../domain/sound-preferences";
 import { useStoredState } from "../../shared/hooks";
 import { readLibraryImage, storeLibraryImage } from "../../shared/media-storage";
@@ -48,6 +48,8 @@ export function useAppData(notify: (message: string, duration?: number) => void)
   const [soundPreferences, setSoundPreferences, soundPreferencesLoaded] = useStoredState<SoundPreferences>("lg-sound-preferences", defaultSoundPreferences, hydrateSoundPreferences);
   const [tracingOrderRequired, setTracingOrderRequired, tracingOrderLoaded] = useStoredState<boolean>("lg-tracing-order-required", false, saved => saved === true);
   const [interfaceStyle, setInterfaceStyle, interfaceStyleLoaded] = useStoredState<InterfaceStyle>("lg-interface-style", defaultInterfaceStyle, hydrateInterfaceStyle);
+  // Per-device preference: not part of the cloud snapshot.
+  const [navigationLayout, setNavigationLayout, navigationLayoutLoaded] = useStoredState<NavigationLayout>("lg-navigation-layout", defaultNavigationLayout, hydrateNavigationLayout);
   const [localLoadSlow, setLocalLoadSlow] = useState(false);
 
   const officialCatalog = useRef<{ entries: OfficialCatalogEntry[]; snapshot: string }>({ entries: [], snapshot: "[]" });
@@ -101,7 +103,7 @@ export function useAppData(notify: (message: string, duration?: number) => void)
     return () => { cancelled = true; };
   }, [library, notify, setLibrary]);
 
-  const allLocalDataLoaded = therapistsLoaded && childrenLoaded && activeChildLoaded && libraryLoaded && exercisesLoaded && sequencesLoaded && activeSequenceLoaded && attemptsLoaded && helpsLoaded && sessionHistoryLoaded && appearanceLoaded && soundPreferencesLoaded && categorySymbolsLoaded && tracingOrderLoaded && interfaceStyleLoaded;
+  const allLocalDataLoaded = therapistsLoaded && childrenLoaded && activeChildLoaded && libraryLoaded && exercisesLoaded && sequencesLoaded && activeSequenceLoaded && attemptsLoaded && helpsLoaded && sessionHistoryLoaded && appearanceLoaded && soundPreferencesLoaded && categorySymbolsLoaded && tracingOrderLoaded && interfaceStyleLoaded && navigationLayoutLoaded;
   const localBootstrapSnapshot = useRef<BackendState>({ schemaVersion: 1, therapists, children, activeChildId, activeSequenceId, library, exercises, sequences, attempts, helps, sessionHistory, appearance, soundPreferences, categorySymbols, tracingOrderRequired, interfaceStyle });
 
   const currentSnapshot = useCallback(() => backendStateForStorage(localBootstrapSnapshot.current), []);
@@ -147,7 +149,7 @@ export function useAppData(notify: (message: string, duration?: number) => void)
     therapists, setTherapists, children, setChildren, activeChildId, setActiveChildId,
     library, setLibrary, exercises, setExercises, sequences, setSequences, activeSequenceId, setActiveSequenceId,
     attempts, setAttempts, helps, setHelps, sessionHistory, setSessionHistory, appearance, setAppearance,
-    categorySymbols, setCategorySymbols, soundPreferences, setSoundPreferences, tracingOrderRequired, setTracingOrderRequired, interfaceStyle, setInterfaceStyle,
+    categorySymbols, setCategorySymbols, soundPreferences, setSoundPreferences, tracingOrderRequired, setTracingOrderRequired, interfaceStyle, setInterfaceStyle, navigationLayout, setNavigationLayout,
     allLocalDataLoaded, localLoadSlow, localBootstrapSnapshot, currentSnapshot, applyBackendState, refreshOfficialCatalog,
   };
 }
