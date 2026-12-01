@@ -68,6 +68,15 @@ socket.addEventListener("message", event => {
       return;
     }
     const url = new URL(request.url);
+    if (url.pathname === "/api/controller/realtime") {
+      if (request.method === "POST" && JSON.parse(request.postData).action === "create") {
+        void send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "application/json" }],
+          body: Buffer.from(JSON.stringify({ token: "synthetic-pairing-token" })).toString("base64") });
+      } else {
+        void send("Fetch.continueRequest", { requestId });
+      }
+      return;
+    }
     if (url.pathname.startsWith("/api/shared-launch/")) {
       void send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "application/json" }],
         body: Buffer.from(JSON.stringify(url.pathname.endsWith(handToken) ? handPreviewFixture : sharedPreviewFixture)).toString("base64") });
@@ -350,7 +359,7 @@ try {
   await send("Page.enable");
   await send("Network.enable");
   await send("Network.setBypassServiceWorker", { bypass: true });
-  await send("Fetch.enable", { patterns: [{ urlPattern: `${origin}/api/state*` }, { urlPattern: `${origin}/api/shared-launch/*` }, { urlPattern: `${origin}/api/app-version` }, { urlPattern: `${origin}${gameSoundtrackPath}*` }, { urlPattern: `${origin}${puzzlePath}*` }, { urlPattern: `${origin}${drawingsPath}*` }] });
+  await send("Fetch.enable", { patterns: [{ urlPattern: `${origin}/api/state*` }, { urlPattern: `${origin}/api/controller/realtime` }, { urlPattern: `${origin}/api/shared-launch/*` }, { urlPattern: `${origin}/api/app-version` }, { urlPattern: `${origin}${gameSoundtrackPath}*` }, { urlPattern: `${origin}${puzzlePath}*` }, { urlPattern: `${origin}${drawingsPath}*` }] });
   await send("Emulation.setTouchEmulationEnabled", { enabled: true });
   await send("Page.addScriptToEvaluateOnNewDocument", { source: `
     window.testMusic = { starts: 0, stops: 0 };
@@ -885,6 +894,28 @@ try {
   await button("Continua");
   await wait("document.querySelector('.ready-screen')");
   assert.equal(await evaluate("Boolean(document.querySelector('.review-step'))"), false, "quick start skips the summary step");
+  await wait("document.querySelector('.ready-pairing img')?.naturalWidth > 0");
+  const readyViewport = await evaluate("[innerWidth, innerHeight]");
+  const readyStyle = await evaluate("document.documentElement.dataset.style");
+  for (const [style, width, height] of [["classic", 1280, 800], ["studio", 820, 600], ["playful", 390, 600]]) {
+    await viewport(width, height);
+    await evaluate(`document.documentElement.dataset.style = ${JSON.stringify(style)}`);
+    assert.equal(await evaluate("Boolean(document.querySelector('.topbar, #main-navigation'))"), false);
+    for (const selector of [".ready-pairing img", ".ready-actions .ghost-button", ".ready-actions .primary-button"]) {
+      assert.ok(await evaluate(`(() => {
+        const el = document.querySelector(${JSON.stringify(selector)});
+        el.scrollIntoView({ block: "center", behavior: "instant" });
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      })()`), "ready controls and pairing are reachable in " + style);
+    }
+  }
+  await evaluate(`document.documentElement.dataset.style = ${JSON.stringify(readyStyle)}`);
+  await viewport(...readyViewport);
+  await button("Indietro");
+  await wait("document.querySelector('.session-wizard') && document.querySelector('#main-navigation') && document.querySelector('.topbar')");
+  await button("Continua");
+  await wait("document.querySelector('.ready-screen')");
   await button("Inizia");
   await wait("document.querySelector('.quantity-session')");
   await button("Numero errato");
