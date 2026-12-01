@@ -8,6 +8,8 @@
 
 ## Completato
 
+- [x] Il gesto a due dita sul touchscreen mantiene la scala in tutta l’app, incluse le pagine per adulti e i giochi. Scorrimento nativo a un dito nelle pagine e nella tavolozza di Colorare.
+
 - [x] La schermata «Pronti?» dedica lo spazio al QR e ai comandi di avvio. «Indietro» ripristina il menu nella configurazione.
 
 - [x] Barra di icone: l’ingrandimento al passaggio del mouse funziona anche su tablet con mouse collegato (`data-pointer` segue il puntatore in uso) e si spegne al primo tocco. Verificato emulando un tablet touch con mouse, un PC e il movimento ridotto; controllo aggiunto al test nel browser.

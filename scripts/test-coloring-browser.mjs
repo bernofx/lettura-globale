@@ -277,8 +277,8 @@ async function checkHandLayout(count) {
   }
 }
 
-async function viewport(width, height) {
-  await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true });
+async function viewport(width, height, mobile = true) {
+  await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
   await wait(`innerWidth === ${width} && innerHeight === ${height}`);
 }
 
@@ -304,6 +304,21 @@ function drawingPixel(x, y) {
   return `const scale = Math.min(canvas.width / 720, canvas.height / 480);
     const pixelX = (canvas.width - 720 * scale) / 2 + ${x} * scale;
     const pixelY = (canvas.height - 480 * scale) / 2 + ${y} * scale;`;
+}
+
+async function checkTouchScale(x, y, expectedScale) {
+  for (const spans of [[20, 32, 44, 56, 68], [68, 56, 44, 32, 20]]) {
+    for (const [index, span] of spans.entries()) {
+      await send("Input.dispatchTouchEvent", {
+        type: index === 0 ? "touchStart" : "touchMove",
+        touchPoints: [{ x: x - span, y, id: 1 }, { x: x + span, y, id: 2 }],
+      });
+    }
+    await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await delay(100);
+    assert.ok(Math.abs(await evaluate("visualViewport.scale") - expectedScale) < 0.01,
+      "spreading or pinching two fingers on the touchscreen keeps the page scale");
+  }
 }
 
 async function touch(type, x, y) {
@@ -485,19 +500,11 @@ try {
   await assertPixel(315, 215, red, "brush works within the roof");
   await assertPixel(300, 210, red, "the stroke resumes inside its original area");
   await assertPixel(315, 272, white, "dragging past the roof leaves the wall untouched");
-  const pinch = await evaluate(`(() => {
+  const canvasPoint = await evaluate(`(() => {
     const bounds = document.querySelector('.coloring-board canvas').getBoundingClientRect();
-    return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height * 0.2, span: bounds.width * 0.4 };
+    return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height * 0.2 };
   })()`);
-  for (let step = 0; step <= 10; step++) {
-    const span = pinch.span * (1 - step * 0.08);
-    await send("Input.dispatchTouchEvent", {
-      type: step === 0 ? "touchStart" : "touchMove",
-      touchPoints: [{ x: pinch.x - span, y: pinch.y, id: 1 }, { x: pinch.x + span, y: pinch.y, id: 2 }],
-    });
-  }
-  await touch("touchEnd");
-  await wait("visualViewport.scale < 1.2");
+  await checkTouchScale(canvasPoint.x, canvasPoint.y, 2);
   await send("Emulation.setPageScaleFactor", { pageScaleFactor: 1 });
   await wait("visualViewport.scale === 1 && document.querySelector('.coloring-dialog').style.transform.endsWith('scale(1)')");
   await wait(gameFitsVisibleViewport);
@@ -639,15 +646,18 @@ try {
   ` });
   await send("Page.reload");
   await wait("document.querySelector('.topbar .child-pill strong')?.textContent === 'AlessandroMassimiliano'");
-  for (const width of [320, 360, 390, 430, 568, 768]) {
-    await viewport(width, width === 568 ? 320 : 800);
+  for (const width of [320, 360, 390, 430, 568, 768, 1280]) {
+    await viewport(width, width === 568 ? 320 : 800, width < 1280);
     for (const [view, tab] of [["Oggi"], ["Libreria"], ["Esercizi"], ["Sessione"], ["Giochi"], ["Storie in CAA"], ["Progressi"], ["Impostazioni", "Profili"], ["Impostazioni", "Aspetto"]]) {
-      await button("Apri menu");
+      if (width <= 1040) await button("Apri menu");
       await button(view);
       await wait(`document.querySelector('.nav-item.active')?.textContent === ${JSON.stringify(view)}`);
       if (tab) {
         await button(tab);
         await wait(`document.querySelector('.settings-tabs [aria-current=page]')?.textContent === ${JSON.stringify(tab)}`);
+      }
+      if ([768, 1280].includes(width) && ["Oggi", "Libreria", "Impostazioni"].includes(view)) {
+        await checkTouchScale(240, 250, 1);
       }
       if (!await evaluate(documentFitsWidth)) {
         const overflow = await evaluate(`[...document.querySelectorAll("main *")].filter(element => element.getBoundingClientRect().right > ${width} + 1)
@@ -1228,7 +1238,7 @@ try {
     await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
     await wait("document.activeElement?.matches('.menu-button') && !document.querySelector('.sidebar.open')");
   }
-  console.log("PASS App shell: nine views fit six mobile and tablet widths; Classico, Studio and Giocoso styles apply.");
+  console.log("PASS App shell: nine views fit seven phone, tablet and desktop widths; Classico, Studio and Giocoso styles apply.");
   await viewport(1024, 768);
   await send("Page.reload");
   await wait("document.querySelector('.cloud-indicator.cloud-status-ready')");

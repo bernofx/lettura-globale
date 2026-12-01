@@ -12,7 +12,7 @@ I segni sono salvati come dati vettoriali (strumento, colore, punti) per profilo
 
 Il catalogo comprende 24 disegni originali per Lettura Globale e il ricalco della Coccinella sorridente fornita dall’utente, in prima posizione. Il riproduttore rispetta l’audio generale, si ferma all’uscita e silenzia la musica quando la scheda va in background.
 
-Il dialogo segue dimensioni e posizione di `VisualViewport` e compensa localmente la scala, così pannelli e tasto Esci sono accessibili anche se la pagina è ingrandita. Se il viewport è più alto che largo, l’interfaccia ruota di 90 gradi e il canvas trasforma le coordinate dei tocchi. Il browser gestisce il gesto a due dita sul disegno. Una variazione del viewport conclude l’eventuale tratto in corso prima di adattare la superficie.
+Il dialogo segue dimensioni e posizione di `VisualViewport` e compensa localmente la scala, così pannelli e tasto Esci sono accessibili anche se la pagina è ingrandita. Se il viewport è più alto che largo, l’interfaccia ruota di 90 gradi e il canvas trasforma le coordinate dei tocchi. Su richiesta del 1 dicembre 2026 il gesto a due dita sullo schermo touch mantiene la scala in tutta l’app. Il canvas riceve i gesti di disegno e la tavolozza conserva lo scorrimento a un dito. Una variazione del viewport conclude l’eventuale tratto in corso prima di adattare la superficie.
 
 Durante Colorare e i palloncini, l’app usa un passo di cronologia nello stesso documento per assorbire Indietro in silenzio. Esc lascia il gioco aperto; se il browser chiude comunque il dialogo (Esc ripetuto senza attivazione utente) l’app lo riapre subito. L’uscita dalla X rimuove il passo attivo. I palloncini mantengono il timer della festa finale e il comando remoto del premio.
 
