@@ -1,4 +1,4 @@
-const CACHE_NAME = "lettura-globale-v136";
+const CACHE_NAME = "lettura-globale-v137";
 const APP_SHELL = [
   "/", "/manifest.webmanifest", "/lettura-globale-icon-v2.png",
   ...[1, 2, 3, 4, 5].map(digit => `/images/fingers/v1/mano-${digit}.webp`),

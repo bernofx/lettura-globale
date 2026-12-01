@@ -1,12 +1,14 @@
 # PROGRESS — Lettura Globale
 
-**Aggiornato:** 30 novembre 2026
+**Aggiornato:** 1 dicembre 2026
 
 **Fase:** prototipo cloud funzionale pubblico
 
 **Target:** Cloudflare Workers + D1 + R2, distribuito automaticamente da GitHub
 
 ## Completato
+
+- [x] La schermata «Pronti?» dedica lo spazio al QR e ai comandi di avvio. «Indietro» ripristina il menu nella configurazione.
 
 - [x] Barra di icone: l’ingrandimento al passaggio del mouse funziona anche su tablet con mouse collegato (`data-pointer` segue il puntatore in uso) e si spegne al primo tocco. Verificato emulando un tablet touch con mouse, un PC e il movimento ridotto; controllo aggiunto al test nel browser.
 
