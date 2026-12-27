@@ -45,6 +45,11 @@ export class ColoringCanvas {
     const strokes = detailStrokes(page.details);
     this.dots = new Path2D(strokes.dots);
     this.lines = new Path2D(strokes.lines);
+    this.restore(areas);
+  }
+
+  restore(areas: ColoringArea[]) {
+    this.clear();
     for (const { index, fill, fillTexture, strokes } of areas) this.paint.set(index, { fill, fillTexture, strokes: structuredClone(strokes) });
   }
 
@@ -53,6 +58,11 @@ export class ColoringCanvas {
       if (context.isPointInPath(this.areas[index], point.x, point.y)) return index;
     }
     return backgroundIndex;
+  }
+
+  hasUniformFill(index: number, color: string, texture?: ColoringTexture) {
+    const area = this.paint.get(index);
+    return area?.fill === color && area.fillTexture === texture && area.strokes.length === 0;
   }
 
   fill(index: number, color: string, texture?: ColoringTexture) {

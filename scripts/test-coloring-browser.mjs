@@ -438,18 +438,18 @@ try {
   await wait("document.querySelector('.coloring-dialog').dataset.rotated === 'true'");
   await wait(gameFitsVisibleViewport);
   await wait(canvasFillsBoard);
-  const palette = await evaluate(`(() => {
-    const bounds = document.querySelector('.coloring-colors').getBoundingClientRect();
-    return { x: bounds.left + bounds.width / 5, y: bounds.top + bounds.height / 2, width: bounds.width };
-  })()`);
-  for (let step = 0; step <= 8; step++) {
-    await send("Input.dispatchTouchEvent", {
-      type: step === 0 ? "touchStart" : "touchMove",
-      touchPoints: [{ x: palette.x + step * palette.width / 12, y: palette.y, id: 1 }],
-    });
-  }
+  assert.equal(await evaluate("Boolean(document.querySelector('.coloring-picker'))"), false);
+  await button("Scegli colore");
+  await wait("document.querySelectorAll('.coloring-colors button').length === 20");
+  const paperBeforeDismiss = await rgb(-65, 145);
+  await touch("touchStart", -65, 145);
   await touch("touchEnd");
-  await wait("document.querySelector('.coloring-colors').scrollTop > 0");
+  await wait("!document.querySelector('.coloring-picker')");
+  await assertPixel(-65, 145, paperBeforeDismiss, "closing the palette by touching the paper leaves it clean");
+  assert.ok(await evaluate(`document.querySelector('[aria-label="Annulla ultima modifica"]').disabled`));
+  await button("Scegli colore");
+  await button("Rosso");
+  await wait("!document.querySelector('.coloring-picker')");
   await touch("touchStart", 130, 110);
   await touch("touchMove", 160, 110);
   await touch("touchEnd");
@@ -466,7 +466,6 @@ try {
   await wait("document.querySelector('.coloring-dialog').dataset.rotated === 'false'");
   await wait(canvasFillsBoard);
   await assertPixel(-65, 145, red, "resizing preserves marks in the expanded margins");
-  assert.equal(await evaluate("document.querySelector('.coloring-colors').scrollHeight > document.querySelector('.coloring-colors').clientHeight"), true);
   await viewport(568, 320);
   await send("Emulation.setPageScaleFactor", { pageScaleFactor: 1 });
   await wait(gameFitsVisibleViewport);
@@ -475,18 +474,14 @@ try {
   await wait("visualViewport.scale >= 1.99");
   await wait(gameFitsVisibleViewport);
   await wait(canvasFillsBoard);
-  assert.equal(await evaluate(`[...document.querySelectorAll('.coloring-tools button, .coloring-colors button')].every(button =>
-    !button.textContent.trim() && button.hasAttribute('aria-label') && button.offsetWidth >= 44 && button.offsetHeight >= 44)`), true);
-  assert.equal(await evaluate(`document.querySelector('.coloring-tools').getBoundingClientRect().right <=
-    document.querySelector('.coloring-colors').getBoundingClientRect().left`), true);
-  assert.equal(await evaluate(`(() => {
-    const [brush, crayon, bucket] = [...document.querySelectorAll('.coloring-tools button')].map(button => button.getBoundingClientRect());
-    return brush.left === crayon.left && brush.left === bucket.left && brush.bottom <= crayon.top && crayon.bottom <= bucket.top;
-  })()`), true);
-  await evaluate("document.querySelector('.coloring-colors').scrollTop = document.querySelector('.coloring-colors').scrollHeight");
-  assert.equal(await evaluate(`document.querySelector('button[aria-label="Bianco"]').getBoundingClientRect().bottom <=
-    document.querySelector('.coloring-colors').getBoundingClientRect().bottom`), true);
-
+  for (const [trigger, selector] of [["Scegli colore", ".coloring-colors"], ["Scegli strumento", ".coloring-tools"]]) {
+    await button(trigger);
+    await wait(`document.querySelector('${selector}')`);
+    assert.ok(await evaluate(`[...document.querySelectorAll('${selector} button')].every(button =>
+      button.hasAttribute('aria-label') && button.offsetWidth >= 44 && button.offsetHeight >= 44)`));
+    await button(trigger);
+    await wait("!document.querySelector('.coloring-picker')");
+  }
   await touch("touchStart", 315, 183);
   await touch("touchMove", 315, 275);
   await touch("touchMove", 300, 210);
@@ -515,7 +510,9 @@ try {
   await assertPixel(140, 140, red, "the paper outside the drawing can be painted");
   await assertPixel(355, 135, white, "a stroke on the background stays behind the figure");
 
+  await button("Scegli strumento");
   await button("Pastello");
+  await button("Scegli colore");
   await button("Blu");
   await touch("touchStart", 295, 350);
   await touch("touchMove", 360, 350);
@@ -523,7 +520,9 @@ try {
   assert.notDeepEqual(await rgb(300, 350), white, "new contact paints the wall with the crayon");
   await assertPixel(355, 350, white, "crayon leaves the overlapping door untouched");
 
+  await button("Scegli strumento");
   await button("Secchio");
+  await button("Scegli colore");
   await button("Verde");
   await touch("touchStart", 355, 350);
   await touch("touchEnd");
@@ -532,6 +531,7 @@ try {
   await assertPixel(315, 215, red, "bucket preserves existing strokes in other zones");
   await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   await wait("!navigator.onLine");
+  await button("Scegli colore");
   await button("Giallo");
   await touch("touchStart", 125, 140);
   await touch("touchEnd");
@@ -615,7 +615,7 @@ try {
   await wait("document.querySelector('.coloring-dialog[open]')");
   await wait(canvasFillsBoard);
   await assertPixel(340, 330, green, "a fresh page restores the drawing from the cloud");
-  assert.ok(await evaluate("document.querySelector('.coloring-reset').offsetLeft < 10 && document.querySelector('.coloring-reset').offsetTop < 10"));
+  assert.ok(await evaluate("document.querySelector('.coloring-reset').offsetWidth >= 44"));
   await button("Azzera disegno");
   await assertPixel(340, 330, white, "reset removes the fill");
   await assertPixel(315, 215, white, "reset removes the freehand stroke");
@@ -987,20 +987,45 @@ try {
   await wait(canvasFillsBoard);
   const ladybugInk = [23, 20, 27, 255];
   await assertPixel(368, 197, ladybugInk, "the supplied drawing starts with dark spots");
+  await button("Scegli strumento");
   await button("Secchio");
+  await button("Scegli colore");
   await button("Rosso");
   await touch("touchStart", 425, 205);
   await touch("touchEnd");
   await assertPixel(425, 205, red, "the shell can be filled");
   await assertPixel(235, 305, white, "filling the shell leaves the face separate");
   await assertPixel(368, 197, ladybugInk, "filling the shell leaves the black spots in place");
+  await button("Scegli colore");
   await button("Verde");
   await touch("touchStart", 368, 197);
   await touch("touchEnd");
   await assertPixel(368, 197, green, "a spot can also be recolored separately");
+
+  await button("Scegli strumento");
+  await button("Pennello");
+  await touch("touchStart", 425, 205);
+  await touch("touchEnd");
+  await assertPixel(425, 205, green, "the brush marks the red shell");
+  await button("Scegli strumento");
+  await button("Secchio");
+  await button("Scegli colore");
+  await button("Rosso");
+  for (let tap = 0; tap < 2; tap++) {
+    await touch("touchStart", 425, 205);
+    await touch("touchEnd");
+  }
+  await assertPixel(425, 205, red, "refilling the shell covers its brush marks");
+  await button("Annulla ultima modifica");
+  await assertPixel(425, 205, green, "undo recovers the brush mark after a repeated fill");
+  await button("Azzera disegno");
   await button("Azzera disegno");
   await assertPixel(425, 205, white, "reset restores the blank shell");
   await assertPixel(368, 197, ladybugInk, "reset restores the original dark markings");
+  await button("Annulla ultima modifica");
+  await assertPixel(425, 205, green, "undo recovers the brush mark after a double reset");
+  await assertPixel(368, 197, green, "undo recovers the spot after reset");
+  await button("Azzera disegno");
   const ladybug = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
   writeFileSync("/tmp/lg-coloring-smiling-ladybug.png", Buffer.from(ladybug.data, "base64"));
   await button("Esci");

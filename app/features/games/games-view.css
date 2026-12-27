@@ -131,7 +131,7 @@ html:has(.coloring-dialog[open], .balloon-game-dialog[open]) {
   border: 0;
   padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right))
     max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
-  background: var(--canvas);
+  background: #e9814e;
   color: var(--ink);
   overflow: hidden;
   overscroll-behavior: contain;
@@ -148,191 +148,92 @@ html:has(.coloring-dialog[open], .balloon-game-dialog[open]) {
   grid-template-rows: minmax(0, 1fr);
 }
 
-.coloring-header-actions {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: space-between;
-}
-
 .coloring-workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px;
+  position: relative;
   min-height: 0;
+  --paint-button: clamp(44px, 7vmin, 62px);
+  --paint-gap: clamp(6px, 1.2vmin, 12px);
+  --paint-edge: clamp(6px, 1.4vmin, 16px);
 }
 
 .coloring-board {
-  position: relative;
-  min-height: 0;
-  min-width: 0;
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: var(--panel-radius, 22px);
-  overflow: hidden;
-}
-
-.coloring-loading { grid-column: 1 / -1; margin: 0; }
-
-.coloring-board .coloring-reset {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-  justify-content: center;
-  background: var(--paper);
-}
-
-.coloring-board canvas {
-  display: block;
   width: 100%;
   height: 100%;
-  touch-action: none;
-  user-select: none;
-  cursor: crosshair;
+  overflow: hidden;
+  border-radius: clamp(12px, 2vmin, 24px);
+  background: white;
 }
 
-.coloring-controls {
+.coloring-board canvas { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: crosshair; }
+.coloring-loading { grid-column: 1 / -1; margin: 0; }
+
+.coloring-controls { position: absolute; inset: var(--paint-edge); pointer-events: none; }
+.coloring-controls button {
+  pointer-events: auto;
   display: grid;
-  grid-template-columns: repeat(2, 44px);
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 6px;
+  place-items: center;
+  width: var(--paint-button);
+  height: var(--paint-button);
   padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: var(--panel-radius, 22px);
-  background: var(--paper, white);
-  min-height: 0;
-}
-
-.coloring-tools {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: safe center;
-  gap: 4px;
-  min-height: 0;
-  overflow: hidden auto;
-  padding: 3px 0;
-}
-
-.coloring-tools button {
-  flex: 0 0 44px;
-}
-
-.coloring-controls button {
-  color: var(--ink);
   cursor: pointer;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius, 14px);
-  background: var(--paper, white);
+  border: 2px solid #fff9ef;
+  border-radius: 35%;
+  background: #fff1d2;
+  color: #553629;
+  box-shadow: 0 2px 0 #91593e, 0 3px 8px rgb(75 42 27 / 18%);
 }
-
-.coloring-controls button[aria-pressed="true"] {
-  background: var(--lavender);
-  border-color: var(--violet);
-  color: var(--violet-dark);
-}
-
-.coloring-controls button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-}
-
-.coloring-colors {
+.coloring-controls button:disabled { color: #786e65; background: #ece7df; box-shadow: 0 1px 2px #c5b6a8; cursor: default; }
+.coloring-controls button:focus-visible, .coloring-card:focus-visible { outline: 3px solid #38245b; outline-offset: 2px; }
+.coloring-controls button[aria-expanded="true"], .coloring-controls button[aria-pressed="true"]:not(.coloring-music-button) { outline: 3px solid #59408a; outline-offset: 1px; }
+.coloring-header-actions, .coloring-material-actions, .coloring-edit-actions {
+  position: absolute;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  overflow: hidden auto;
+  gap: var(--paint-gap);
+}
+.coloring-header-actions { top: 0; left: 0; flex-direction: row-reverse; }
+.coloring-header-actions button[aria-label="Esci"] { border-radius: 50%; background: #ffcf65; }
+.coloring-edit-actions { bottom: 0; left: 0; }
+.coloring-controls .coloring-reset { color: #843a38; background: #fff0e8; }
+.coloring-material-actions { top: 0; right: 0; flex-direction: column; }
+.coloring-material-actions button { background: #e8defc; color: #53377b; }
+.coloring-material-actions svg { width: 55%; height: 55%; }
+.coloring-dismiss { position: absolute; inset: 0; }
+.coloring-picker {
+  pointer-events: auto;
+  position: absolute;
+  top: 0;
+  right: calc(var(--paint-button) + var(--paint-gap) + 4px);
+  max-height: 100%;
+  overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: none;
-  padding: 3px 0;
-}
-
-.coloring-controls .coloring-colors button {
-  flex: 0 0 44px;
-  border: 0;
-  background: transparent;
-  touch-action: pan-y;
-}
-
-.coloring-dialog[data-rotated="true"] .coloring-colors {
-  touch-action: none;
-}
-
-.coloring-colors button[aria-pressed="true"] .coloring-swatch {
-  outline: 2px solid var(--violet);
-  outline-offset: 2px;
-}
-
-.coloring-swatch {
+  box-sizing: border-box;
+  background: #fff9ed;
+  border: 2px solid #ebc8a9;
+  border-radius: 20px;
+  padding: 10px;
+  box-shadow: 0 5px 16px rgb(77 42 27 / 22%);
   display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid rgb(0 0 0 / 22%);
-  border-radius: 50%;
+  gap: 6px;
 }
-
-.coloring-swatch svg {
-  color: #1c1725;
-  background: #fff;
-  border-radius: 50%;
-  padding: 2px;
+.coloring-tools { grid-template-columns: repeat(3, auto); }
+.coloring-colors { grid-template-columns: repeat(5, auto); }
+.coloring-picker button { width: 46px; height: 46px; box-shadow: none; border: 0; background: #f2e8d8; border-radius: 12px; }
+.coloring-tools button[data-tool="brush"] { color: #ab4121; }
+.coloring-tools button[data-tool="crayon"] { color: #71571f; }
+.coloring-tools button[data-tool="fill"] { color: #24644d; }
+.coloring-colors button { background: transparent; padding: 3px; touch-action: pan-y; }
+.coloring-dialog[data-rotated="true"] .coloring-colors { touch-action: none; }
+.coloring-swatch {
+  display: grid; place-items: center; width: 85%; height: 85%; border-radius: 35%;
+  border: 1px solid rgb(53 38 29 / 22%); box-shadow: inset 0 -3px 0 rgb(0 0 0 / 10%);
 }
-
-.coloring-card:focus-visible,
-.coloring-dialog button:focus-visible {
-  outline: 2px solid var(--violet);
-  outline-offset: 2px;
-}
-
-.coloring-controls button:focus-visible {
-  outline-offset: -2px;
-}
+.coloring-colors .coloring-swatch { width: 100%; height: 100%; }
+.coloring-swatch svg { color: #302748; background: white; border-radius: 50%; padding: 2px; }
 
 @media (max-width: 520px) {
-  .coloring-gallery, .game-picker {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .coloring-gallery, .game-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-/* Bigger palette and tool tiles: square swatches, larger tool icons with their own tint. */
-.coloring-controls { grid-template-columns: repeat(2, 56px); gap: 8px; padding: 6px; }
-.coloring-tools { gap: 8px; }
-.coloring-tools button, .coloring-controls .coloring-tools button { position: relative; flex: 0 0 56px; width: 56px; height: 56px; border: 0; border-radius: 16px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 6%), 0 3px 0 rgb(0 0 0 / 8%); transition: transform .12s ease, background-color .15s ease; }
-.coloring-tools button[data-tool="brush"] { background: #ffe8de; color: #b4471d; }
-.coloring-tools button[data-tool="crayon"] { background: #fff3c4; color: #8a6400; }
-.coloring-tools button[data-tool="fill"] { background: #dff4ea; color: #1f7a52; }
-.coloring-tools button:hover { transform: translateY(-1px); }
-.coloring-controls .coloring-tools button[aria-pressed="true"] { background: var(--violet); color: #ffffff; box-shadow: 0 3px 0 var(--violet-dark); }
-.coloring-tool-color { position: absolute; right: 5px; bottom: 5px; width: 14px; height: 14px; border: 2px solid #ffffff; border-radius: 5px; box-shadow: 0 0 0 1px rgb(0 0 0 / 20%); }
-.coloring-colors { gap: 6px; padding: 4px 0; }
-.coloring-controls .coloring-colors button { flex: 0 0 50px; width: 56px; height: 50px; }
-.coloring-swatch { width: 40px; height: 40px; border-radius: 10px; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 12%); }
-.coloring-colors button[aria-pressed="true"] .coloring-swatch { outline: 3px solid var(--violet); outline-offset: 2px; }
-.coloring-swatch svg { border-radius: 6px; }
-@media (prefers-reduced-motion: reduce) { .coloring-tools button { transition: none; } .coloring-tools button:hover { transform: none; } }
-/* Short landscape phones keep the canvas wide: slightly smaller tiles, still above the 44px target. */
-@media (max-height: 430px) {
-  .coloring-controls { grid-template-columns: repeat(2, 48px); gap: 6px; padding: 4px; }
-  .coloring-tools button, .coloring-controls .coloring-tools button { flex-basis: 48px; width: 48px; height: 48px; border-radius: 14px; }
-  .coloring-tools svg { width: 26px; height: 26px; }
-  .coloring-controls .coloring-colors button { flex-basis: 44px; width: 48px; height: 44px; }
-  .coloring-swatch { width: 36px; height: 36px; border-radius: 9px; }
-}
-/* The turned game on a portrait phone has the same short landscape room. */
-.coloring-dialog[data-rotated="true"] .coloring-controls { grid-template-columns: repeat(2, 48px); gap: 6px; padding: 4px; }
-.coloring-dialog[data-rotated="true"] .coloring-tools button { flex-basis: 48px; width: 48px; height: 48px; border-radius: 14px; }
-.coloring-dialog[data-rotated="true"] .coloring-tools svg { width: 26px; height: 26px; }
-.coloring-dialog[data-rotated="true"] .coloring-controls .coloring-colors button { flex-basis: 44px; width: 48px; height: 44px; }
-.coloring-dialog[data-rotated="true"] .coloring-swatch { width: 36px; height: 36px; border-radius: 9px; }
 /* Playful paints in the palette: CSS previews of the canvas textures. */
-.coloring-palette-divider { flex: 0 0 auto; width: 30px; height: 3px; margin: 4px 0; border-radius: 2px; background: var(--line); }
 .coloring-texture.texture-dots { background-color: #fff4c2; background-image: radial-gradient(circle, #e84252 3px, transparent 3.6px), radial-gradient(circle, #3558c7 3px, transparent 3.6px), radial-gradient(circle, #2b9b58 3px, transparent 3.6px); background-size: 15px 15px; background-position: 2px 2px, 9px 9px, 2px 9px; }
 .coloring-texture.texture-glitter { background-color: #dcaa2a; background-image: radial-gradient(circle, #ffffff 1.2px, transparent 1.8px), radial-gradient(circle, #fff0a8 1px, transparent 1.6px), linear-gradient(135deg, #f6cf4e, #dcaa2a 50%, #a8740f); background-size: 9px 9px, 6px 6px, 100% 100%; background-position: 1px 2px, 4px 0, 0 0; }
 .coloring-texture.texture-stars { background-color: #26337a; background-image: radial-gradient(circle, #ffd84d 2.2px, transparent 2.8px), radial-gradient(circle, #ffffff 1.2px, transparent 1.8px); background-size: 16px 16px, 10px 10px; background-position: 3px 4px, 8px 1px; }
