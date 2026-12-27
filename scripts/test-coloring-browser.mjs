@@ -1001,11 +1001,29 @@ try {
   await touch("touchStart", 368, 197);
   await touch("touchEnd");
   await assertPixel(368, 197, green, "a spot can also be recolored separately");
+
+  await button("Scegli strumento");
+  await button("Pennello");
+  await touch("touchStart", 425, 205);
+  await touch("touchEnd");
+  await assertPixel(425, 205, green, "the brush marks the red shell");
+  await button("Scegli strumento");
+  await button("Secchio");
+  await button("Scegli colore");
+  await button("Rosso");
+  for (let tap = 0; tap < 2; tap++) {
+    await touch("touchStart", 425, 205);
+    await touch("touchEnd");
+  }
+  await assertPixel(425, 205, red, "refilling the shell covers its brush marks");
+  await button("Annulla ultima modifica");
+  await assertPixel(425, 205, green, "undo recovers the brush mark after a repeated fill");
+  await button("Azzera disegno");
   await button("Azzera disegno");
   await assertPixel(425, 205, white, "reset restores the blank shell");
   await assertPixel(368, 197, ladybugInk, "reset restores the original dark markings");
   await button("Annulla ultima modifica");
-  await assertPixel(425, 205, red, "undo recovers the drawing after reset");
+  await assertPixel(425, 205, green, "undo recovers the brush mark after a double reset");
   await assertPixel(368, 197, green, "undo recovers the spot after reset");
   await button("Azzera disegno");
   const ladybug = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });

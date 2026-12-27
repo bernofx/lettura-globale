@@ -16,7 +16,7 @@ Il dialogo segue dimensioni e posizione di `VisualViewport` e compensa localment
 
 Durante Colorare e i palloncini, l’app usa un passo di cronologia nello stesso documento per assorbire Indietro in silenzio. Esc lascia il gioco aperto; se il browser chiude comunque il dialogo (Esc ripetuto senza attivazione utente) l’app lo riapre subito. L’uscita dalla X rimuove il passo attivo. I palloncini mantengono il timer della festa finale e il comando remoto del premio.
 
-Il foglio occupa l’intera area di gioco. Due pulsanti sul bordo destro aprono gli strumenti o la griglia di colori e trame, che si richiude dopo la scelta. Sul bordo sinistro si trovano uscita, musica, annullamento dell’ultima modifica e azzeramento. L’annullamento vale per il disegno aperto e si salva con lo stesso meccanismo degli altri gesti.
+Il foglio occupa l’intera area di gioco. Due pulsanti sul bordo destro aprono gli strumenti o la griglia di colori e trame, che si richiude dopo la scelta. Sul bordo sinistro si trovano uscita, musica, annullamento dell’ultima modifica e azzeramento. L’annullamento vale per il disegno aperto e si salva con lo stesso meccanismo degli altri gesti. Ripetere un riempimento identico su una zona senza tratti o azzerare un foglio già vuoto conserva la possibilità di annullare l’ultima modifica.
 
 Il canvas riempie il pannello. Il disegno scala uniformemente e i margini del foglio diventano parte dello sfondo colorabile. I segni usano le coordinate del disegno, così restano al loro posto anche quando cambia la larghezza del foglio. La selezione privilegia le zone sovrapposte e la figura copre i segni dipinti sullo sfondo.
 

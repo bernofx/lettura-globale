@@ -60,6 +60,11 @@ export class ColoringCanvas {
     return backgroundIndex;
   }
 
+  hasUniformFill(index: number, color: string, texture?: ColoringTexture) {
+    const area = this.paint.get(index);
+    return area?.fill === color && area.fillTexture === texture && area.strokes.length === 0;
+  }
+
   fill(index: number, color: string, texture?: ColoringTexture) {
     // A fill covers the area's previous marks: drop them and their cache.
     this.releaseCache(this.paint.get(index));

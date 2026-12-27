@@ -322,8 +322,9 @@ function ColoringGame({ page, painting, soundVolume, musicEnabled, onToggleMusic
     const point = pointOnDrawing(event, rotated.current, frame);
     const area = painting.areaAt(context, point);
 
-    setPreviousDrawing(painting.snapshot());
     const paint = paintFor(color);
+    if (tool === "fill" && painting.hasUniformFill(area, paint.color, paint.texture)) return;
+    setPreviousDrawing(painting.snapshot());
     if (tool === "fill") {
       painting.fill(area, paint.color, paint.texture);
       onSave(page.id, painting.snapshot());
@@ -356,7 +357,9 @@ function ColoringGame({ page, painting, soundVolume, musicEnabled, onToggleMusic
     stroke.current = null;
     const surface = canvas.current;
     if (current && surface?.hasPointerCapture(current.pointerId)) surface.releasePointerCapture(current.pointerId);
-    setPreviousDrawing(painting.snapshot());
+    const beforeReset = painting.snapshot();
+    if (beforeReset.length === 0) return;
+    setPreviousDrawing(beforeReset);
     painting.clear();
     const context = surface?.getContext("2d");
     if (context) painting.render(context);
