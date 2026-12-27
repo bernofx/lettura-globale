@@ -45,6 +45,11 @@ export class ColoringCanvas {
     const strokes = detailStrokes(page.details);
     this.dots = new Path2D(strokes.dots);
     this.lines = new Path2D(strokes.lines);
+    this.restore(areas);
+  }
+
+  restore(areas: ColoringArea[]) {
+    this.clear();
     for (const { index, fill, fillTexture, strokes } of areas) this.paint.set(index, { fill, fillTexture, strokes: structuredClone(strokes) });
   }
 

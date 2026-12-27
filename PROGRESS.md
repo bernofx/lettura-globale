@@ -8,6 +8,8 @@
 
 ## Completato
 
+- [x] Colorare: foglio a tutta larghezza, colori e strumenti a comparsa. Si può annullare l’ultima modifica, anche dopo aver azzerato il disegno.
+
 - [x] Il gesto a due dita sul touchscreen mantiene la scala in tutta l’app, incluse le pagine per adulti e i giochi. Scorrimento nativo a un dito nelle pagine e nella tavolozza di Colorare.
 
 - [x] La schermata «Pronti?» dedica lo spazio al QR e ai comandi di avvio. «Indietro» ripristina il menu nella configurazione.

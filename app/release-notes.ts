@@ -2,6 +2,7 @@
 export const RELEASE_NOTES = {
   title: "Configurazione degli esercizi",
   items: [
+    "In Colorare il foglio è più ampio. Tocca lo strumento o il colore per aprire la tavolozza. La freccia curva annulla l’ultima modifica.",
     "Il gesto a due dita sullo schermo touch mantiene la pagina alla stessa scala, anche su tablet e PC.",
     "In «Pronti?» il menu si nasconde per lasciare spazio al QR e ai pulsanti Indietro e Inizia.",
     "Menu a barra di icone: in Impostazioni → Aspetto, su tablet e computer, puoi sostituire il menu laterale con una barra di icone in alto o in basso. La barra ha un effetto vetro smerigliato, un’ombra morbida e le icone si ingrandiscono di più al passaggio del mouse. In alto, scorrendo la pagina, la barra si rimpicciolisce ed entra nell’intestazione, così resta sempre a portata di mano. La scelta vale per il dispositivo.",

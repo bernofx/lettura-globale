@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, Music2, Paintbrush, PaintBucket, Pencil, Play, RotateCcw, VolumeX, X } from "lucide-react";
+import { ArrowLeft, Check, Music2, Paintbrush, PaintBucket, Pencil, Play, Trash2, Undo2, VolumeX, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { COLORING_HEIGHT, COLORING_WIDTH, coloringPages, type ColoringPage } from "../../domain/coloring-pages";
 import type { TracingSet } from "../../domain/tracing-glyphs";
@@ -226,6 +226,10 @@ function ColoringGame({ page, painting, soundVolume, musicEnabled, onToggleMusic
   useKeepDialogOpen(dialog);
   const stroke = useRef<Stroke | null>(null);
   const paletteDrag = useRef<{ pointerId: number; startX: number; scrollTop: number } | null>(null);
+  const [previousDrawing, setPreviousDrawing] = useState<ColoringArea[] | null>(null);
+  const [panel, setPanel] = useState<"colors" | "tools" | null>(null);
+  const colorButton = useRef<HTMLButtonElement>(null);
+  const toolButton = useRef<HTMLButtonElement>(null);
   const music = useRef<RewardMusicPlayer | null>(null);
   const rotated = useRef(false);
   const [tool, setTool] = useState<ColoringTool>("brush");
@@ -318,6 +322,7 @@ function ColoringGame({ page, painting, soundVolume, musicEnabled, onToggleMusic
     const point = pointOnDrawing(event, rotated.current, frame);
     const area = painting.areaAt(context, point);
 
+    setPreviousDrawing(painting.snapshot());
     const paint = paintFor(color);
     if (tool === "fill") {
       painting.fill(area, paint.color, paint.texture);
@@ -351,6 +356,7 @@ function ColoringGame({ page, painting, soundVolume, musicEnabled, onToggleMusic
     stroke.current = null;
     const surface = canvas.current;
     if (current && surface?.hasPointerCapture(current.pointerId)) surface.releasePointerCapture(current.pointerId);
+    setPreviousDrawing(painting.snapshot());
     painting.clear();
     const context = surface?.getContext("2d");
     if (context) painting.render(context);
@@ -379,8 +385,27 @@ function ColoringGame({ page, painting, soundVolume, musicEnabled, onToggleMusic
     if (paletteDrag.current?.pointerId === event.pointerId) paletteDrag.current = null;
   }
 
+  function undoDrawing() {
+    if (!previousDrawing || stroke.current) return;
+    painting.restore(previousDrawing);
+    const context = canvas.current?.getContext("2d");
+    if (context) painting.render(context);
+    onSave(page.id, previousDrawing);
+    setPreviousDrawing(null);
+  }
+
+  function closePanel() {
+    (panel === "colors" ? colorButton : toolButton).current?.focus({ preventScroll: true });
+    setPanel(null);
+  }
+
+  const selectedTool = tools.find(item => item.id === tool) ?? tools[0];
+  const ActiveTool = selectedTool.icon;
+  const activePaint = paintFor(color);
+  const activeSwatch = colors.find(([, value]) => value === color)?.[0]
+    ?? textureSwatches.find(item => item.id === activePaint.texture)?.label;
   return (
-    <dialog ref={dialog} className="coloring-dialog" aria-label="Colorare" onClick={() => music.current?.retry()} onCancel={event => event.preventDefault()}>
+    <dialog ref={dialog} className="coloring-dialog" aria-label="Colorare" onClick={() => music.current?.retry()} onCancel={event => { event.preventDefault(); if (panel) closePanel(); }}>
       <div className="coloring-workspace">
         <div className="coloring-board">
           <canvas
@@ -395,10 +420,8 @@ function ColoringGame({ page, painting, soundVolume, musicEnabled, onToggleMusic
             onLostPointerCapture={stop}
             onContextMenu={event => event.preventDefault()}
           />
-          <button type="button" className="ghost-button coloring-reset" aria-label="Azzera disegno" title="Azzera disegno" onClick={resetDrawing}>
-            <RotateCcw size={20} aria-hidden="true" />
-          </button>
         </div>
+        {panel && <div className="coloring-dismiss" aria-hidden="true" onPointerDown={event => event.preventDefault()} onClick={closePanel} />}
         <aside className="coloring-controls" aria-label="Materiale per colorare">
           <div className="coloring-header-actions">
             <button
@@ -414,33 +437,42 @@ function ColoringGame({ page, painting, soundVolume, musicEnabled, onToggleMusic
             </button>
             <button type="button" aria-label="Esci" title="Esci" onClick={() => { finishStroke(); onClose(); }}><X size={20} aria-hidden="true" /></button>
           </div>
-          <div role="group" aria-label="Strumenti" className="coloring-tools">
+          <div className="coloring-edit-actions">
+            <button type="button" aria-label="Annulla ultima modifica" title="Annulla ultima modifica" disabled={!previousDrawing} onClick={undoDrawing}><Undo2 aria-hidden="true" /></button>
+            <button type="button" className="coloring-reset" aria-label="Azzera disegno" title="Azzera disegno" onClick={resetDrawing}><Trash2 aria-hidden="true" /></button>
+          </div>
+          <div className="coloring-material-actions">
+            <button type="button" ref={toolButton} aria-label="Scegli strumento" title={selectedTool.label} aria-describedby="coloring-current-tool" aria-expanded={panel === "tools"} onClick={() => setPanel(panel === "tools" ? null : "tools")}><ActiveTool aria-hidden="true" /><span className="visually-hidden" id="coloring-current-tool">{selectedTool.label}</span></button>
+            <button type="button" ref={colorButton} aria-label="Scegli colore" title={activeSwatch} aria-describedby="coloring-current-color" aria-expanded={panel === "colors"} onClick={() => setPanel(panel === "colors" ? null : "colors")}>
+              <span className="visually-hidden" id="coloring-current-color">{activeSwatch}</span>
+              <span className={`coloring-swatch ${activePaint.texture ? "coloring-texture texture-" + activePaint.texture : ""}`} style={{ backgroundColor: activePaint.color }} />
+            </button>
+          </div>
+          {panel === "tools" && <div role="group" aria-label="Strumenti" className="coloring-tools coloring-picker">
             {tools.map(({ id, label, icon: Icon }) => (
-              <button key={id} type="button" data-tool={id} aria-label={label} title={label} aria-pressed={tool === id} onClick={() => setTool(id)}>
+              <button key={id} type="button" data-tool={id} aria-label={label} title={label} aria-pressed={tool === id} onClick={() => { setTool(id); closePanel(); }}>
                 <Icon size={30} strokeWidth={2.2} aria-hidden="true" />
-                {tool === id && <i className={`coloring-tool-color ${paintFor(color).texture && id !== "crayon" ? `coloring-texture texture-${paintFor(color).texture}` : ""}`} style={{ backgroundColor: paintFor(color).color }} aria-hidden="true" />}
               </button>
             ))}
-          </div>
-          <div role="group" aria-label="Colori" className="coloring-colors"
+          </div>}
+          {panel === "colors" && <div role="group" aria-label="Colori" className="coloring-colors coloring-picker"
             onPointerDown={startPaletteDrag} onPointerMove={movePaletteDrag}
             onPointerUp={endPaletteDrag} onPointerCancel={endPaletteDrag}>
             {colors.map(([label, value]) => (
-              <button key={value} type="button" aria-label={label} title={label} aria-pressed={color === value} onClick={() => setColor(value)}>
+              <button key={value} type="button" aria-label={label} title={label} aria-pressed={color === value} onClick={() => { setColor(value); closePanel(); }}>
                 <span className="coloring-swatch" style={{ backgroundColor: value }} aria-hidden="true">
                   {color === value && <Check size={20} strokeWidth={3} aria-hidden="true" />}
                 </span>
               </button>
             ))}
-            <span className="coloring-palette-divider" aria-hidden="true" />
             {textureSwatches.map(({ id, label }) => (
-              <button key={id} type="button" aria-label={label} title={label} aria-pressed={color === `texture:${id}`} onClick={() => setColor(`texture:${id}`)}>
+              <button key={id} type="button" aria-label={label} title={label} aria-pressed={color === `texture:${id}`} onClick={() => { setColor(`texture:${id}`); closePanel(); }}>
                 <span className={`coloring-swatch coloring-texture texture-${id}`} aria-hidden="true">
                   {color === `texture:${id}` && <Check size={20} strokeWidth={3} aria-hidden="true" />}
                 </span>
               </button>
             ))}
-          </div>
+          </div>}
         </aside>
       </div>
     </dialog>
